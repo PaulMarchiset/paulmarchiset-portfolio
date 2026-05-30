@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { components } from '~/slices'
-import { ref, onMounted, computed } from "vue"
+import { ref, onMounted, onBeforeUnmount, computed } from "vue"
 import { usePrismic } from '@prismicio/vue'
 import { useHead, useSeoMeta } from '@unhead/vue'
 
@@ -77,6 +77,36 @@ onMounted(() => {
   cycleActivities()
 })
 
+// Hero video parallax: instead of scaling the video up to gain drift headroom
+// (which made it look zoomed/larger), keep it at its exact full-screen size and
+// let it *lag* — drift downward slower than the page as you scroll past. The
+// extra bottom it exposes is hidden behind the white content section scrolling
+// up over it, and the top has already left the viewport, so no edges show.
+const heroTrigger = ref<HTMLElement | null>(null)
+const heroVideo = ref<HTMLElement | null>(null)
+let heroTween: gsap.core.Tween | null = null
+
+onMounted(() => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  if (!heroTrigger.value || !heroVideo.value) return
+
+  heroTween = $gsap.to(heroVideo.value, {
+    yPercent: -10,
+    ease: "none",
+    scrollTrigger: {
+      trigger: heroTrigger.value,
+      start: "top top",
+      end: "bottom top",
+      scrub: true,
+    },
+  })
+})
+
+onBeforeUnmount(() => {
+  heroTween?.scrollTrigger?.kill()
+  heroTween?.kill()
+})
+
 function cycleActivities() {
   const showNext = () => {
     const next = activities[activityIndex.value]
@@ -119,8 +149,8 @@ function cycleActivities() {
         </ul>
       </div>
     </header>
-    <div class="absolute top-0 left-0 right-0 h-screen">
-      <video class="h-full w-full object-cover " :src="about?.data.video.url"
+    <div ref="heroTrigger" class="absolute top-0 left-0 right-0 h-screen">
+      <video ref="heroVideo" class="h-full w-full object-cover" :src="about?.data.video.url"
     autoplay muted loop playsinline></video>
     </div>
 

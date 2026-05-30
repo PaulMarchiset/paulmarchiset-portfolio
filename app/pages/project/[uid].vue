@@ -99,7 +99,9 @@ const hasCollaborators = computed(() => collaborators.value.length > 0)
           </ul>
         </div>
       </div>
-      <PrismicImage v-if="page?.data.image_main" :field="page?.data.image_main" class="w-full h-full object-cover object-center" />
+      <ParallaxImage v-if="page?.data.image_main" class="w-full">
+        <PrismicImage :field="page?.data.image_main" class="block w-full h-full object-cover object-center" />
+      </ParallaxImage>
     </header>
     <div class="flex flex-col gap-32 py-32">
       <SliceZone :slices="page?.data.slices ?? []" :components="components" class="flex flex-col gap-32 " />

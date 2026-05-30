@@ -105,7 +105,6 @@ const runReveal = () => {
           trigger: el,
           start: "top 50%",
           once: true,
-          markers: true,
         },
       }
     )
