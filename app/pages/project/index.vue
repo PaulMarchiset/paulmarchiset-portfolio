@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from "vue"
+import { ref, computed, onMounted, nextTick, watch } from "vue"
 import { useHead, useSeoMeta } from "@unhead/vue"
 import { usePrismic } from "@prismicio/vue"
+
+const { $gsap, $ScrollTrigger } = useNuxtApp()
 
 const prismic = usePrismic()
 const { data: page } = await useAsyncData('projects', () =>
@@ -85,6 +87,48 @@ const filteredProjects = computed(() => {
   )
 })
 
+// Clip-path reveal animation (mirrors the homepage "Works" / AllProjects slice)
+const runReveal = () => {
+  const wrappers = document.querySelectorAll<HTMLElement>(".project-image-reveal")
+  if (!wrappers.length) return
+
+  wrappers.forEach((el, i) => {
+    $gsap.fromTo(
+      el,
+      { clipPath: "inset(100% 0% 0% 0%)" },
+      {
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 0.7,
+        delay: (i % 2) * 0.15,
+        ease: "cubic-bezier(0.83, 0, 0.29, 0.99)",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 50%",
+          once: true,
+          markers: true,
+        },
+      }
+    )
+  })
+}
+
+onMounted(async () => {
+  await nextTick()
+  runReveal()
+
+  // Recalculate trigger positions after images load (their height affects layout)
+  window.addEventListener("load", () => $ScrollTrigger.refresh())
+  setTimeout(() => $ScrollTrigger.refresh(), 500)
+})
+
+// The grid re-renders when the category filter changes, so re-run the reveal.
+watch(selectedMainCategory, async () => {
+  $ScrollTrigger.getAll().forEach((trigger) => trigger.kill())
+  await nextTick()
+  runReveal()
+  $ScrollTrigger.refresh()
+})
+
 definePageMeta({
   theme: 'dark'
 })
@@ -115,7 +159,7 @@ definePageMeta({
     <!-- Project list -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-8 p-4">
        <NuxtLink :to="`/project/${project.uid}`" :aria-label="`Go to ${project.data.name}`" v-for="project in filteredProjects" :key="project.id" class="flex flex-col gap-2">
-        <div class="relative w-full overflow-hidden group">
+        <div class="project-image-reveal relative w-full overflow-hidden group">
           <PrismicImage
             :field="project.data.image_main"
             :imgixParams="cardImageParams"

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, watchEffect, onMounted, computed, watch } from "vue";
+import { ref, onMounted, computed, watch } from "vue";
 import { useMenuStore } from "../stores/menu";
 import { openHeaderAnimation, closeHeaderAnimation } from "../animations/menuAnimation";
-import { useRouter, useRoute } from "vue-router";
+import { useRoute } from "vue-router";
 
-const router = useRouter();
+const { $ScrollTrigger } = useNuxtApp();
 
 const route = useRoute()
 const theme = computed(() => {
@@ -13,20 +13,21 @@ const theme = computed(() => {
 });
 
 const lenisRef = ref();
+const lenisInstance = useLenisInstance();
 
-watchEffect(() => {
-  if (lenisRef.value?.lenis) {
-    console.log("Lenis initialized ✅");
-  }
-});
-
+// Publish the Lenis instance app-wide and connect it to ScrollTrigger. Without
+// this link, ScrollTrigger listens for native scroll events that Lenis never
+// emits, so scroll-driven reveals never fire (and scrollTo never updates them).
 watch(
   () => lenisRef.value?.lenis,
   (lenis) => {
-    window.addEventListener("load", () => {
-      lenis.resize();
-    });
-  }
+    if (!lenis) return;
+    lenisInstance.value = lenis;
+    lenis.on("scroll", $ScrollTrigger.update);
+    window.addEventListener("load", () => lenis.resize());
+    $ScrollTrigger.refresh();
+  },
+  { immediate: true }
 );
 
 let menuStore = useMenuStore();
@@ -39,7 +40,7 @@ onMounted(() => {
 watch(
   () => menuStore.isOpen,
   (isOpen) => {
-    if (process.server) return;
+    if (import.meta.server) return;
 
     if (isOpen) {
       lenisRef.value?.lenis?.stop();
@@ -60,14 +61,14 @@ watch(
 );
 
 onMounted(() => {
-  router.afterEach(() => {
-    requestAnimationFrame(() => {
-      lenisRef.value?.lenis?.resize();
-    });
-  });
+  // Scroll reset is intentionally NOT done here on the route event — that fires
+  // while the old page is still playing its leave transition, so the reset is
+  // visible as a jump. It now happens in app.vue's transition onBeforeEnter,
+  // once the old page is gone and the new one is about to appear.
 
   const observer = new ResizeObserver(() => {
     lenisRef.value?.lenis?.resize();
+    $ScrollTrigger.refresh();
   });
 
   const mainContent = document.getElementById("main-content");

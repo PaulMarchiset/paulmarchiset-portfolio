@@ -1,31 +1,45 @@
 <script setup lang="ts">
-import { onMounted, computed } from 'vue'
+import { computed } from 'vue'
 import { useMenuStore } from '@/stores/menu'
 
-// Access menu store
 const menuStore = useMenuStore()
+const nuxtApp = useNuxtApp()
+const { $ScrollTrigger } = nuxtApp
+const lenisInstance = useLenisInstance()
 
-onMounted(() => {
-  console.log('App mounted')
+// Keep the transition as a plain (dynamic) name string — exactly as before.
+// Passing a transition *object with JS hooks* here overrides the hooks Nuxt
+// uses internally to coordinate the page <Transition> with Suspense, which
+// leaves #main empty and stalls navigation.
+const transitionName = computed(() => (menuStore.isOpen ? 'fade' : 'scale-slide'))
+
+// Instead, drive side effects off Nuxt's runtime hooks, which fire *around* the
+// transition without replacing its mechanics.
+
+// Suspense for the incoming page has resolved and it's about to render — reset
+// the scroll position here so it isn't seen settling after the page appears.
+// This is also the reliable "new page is loaded" signal (it fires for every
+// navigation, including async/Suspense pages), so close the menu here so it
+// lifts to reveal the page that just arrived. We deliberately do NOT key this
+// off page:transition:finish — that hook fires after the CSS enter transition
+// and is unreliable with Suspense-async pages, which left the menu stuck open.
+nuxtApp.hook('page:finish', () => {
+  lenisInstance.value?.scrollTo(0, { immediate: true, force: true })
+  if (menuStore.isOpen) menuStore.toggleMenu()
 })
 
-// Compute transition name based on menu's open state
-const transitionName = computed(() =>
-  menuStore.isOpen ? 'fade' : 'scale-slide'
-)
-
-// Handle transition end to close the menu if open
-function handleAfterLeave() {
-  if (menuStore.isOpen) {
-    menuStore.toggleMenu()
-  }
-}
+// The new page is fully on screen: re-measure Lenis and refresh ScrollTrigger so
+// the reveal animations fire against correct coordinates.
+nuxtApp.hook('page:transition:finish', () => {
+  lenisInstance.value?.resize()
+  $ScrollTrigger.refresh()
+})
 </script>
 
 <template>
   <div>
     <NuxtLayout>
-      <NuxtPage :transition="transitionName" @after-leave="handleAfterLeave" />
+      <NuxtPage :transition="transitionName" />
     </NuxtLayout>
   </div>
 </template>

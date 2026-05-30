@@ -2,10 +2,19 @@
 import gsap from 'gsap';
 
 import { useMenuStore } from '../../stores/menu'
+import { useRoute } from 'vue-router'
 
 import { onMounted, watch } from 'vue';
 
 const menuStore = useMenuStore()
+const route = useRoute()
+
+// On a real navigation the menu closes in app.vue's page:finish hook once the
+// new page has loaded. Clicking the logo while already on "/" fires no
+// navigation, so close it here in that case.
+const handleLogoClick = () => {
+  if (route.path === '/') menuStore.isOpen = false
+}
 
 
 onMounted(() => {
@@ -118,7 +127,7 @@ watch(() => menuStore.isOpen, (newVal) => {
   <header class="fixed top-8 flex items-center justify-center z-50 w-full mix-blend-difference pointer-events-none">
     <nav class="flex items-center justify-between font-sans text-xl md:gap-[10vw] w-[95%] pointer-events-none">
       <div class="flex items-center gap-12">
-        <NuxtLink to="/" aria-label="Go to homepage" class="flex gap-2 items-center icon-logo pointer-events-auto" @click="menuStore.isOpen = false">
+        <NuxtLink to="/" aria-label="Go to homepage" class="flex gap-2 items-center icon-logo pointer-events-auto" @click="handleLogoClick">
           <div class="flex gap-1.5 scale-75 lg:scale-90">
             <LogoP class="logoP" />
             <LogoM class="logoM" />
