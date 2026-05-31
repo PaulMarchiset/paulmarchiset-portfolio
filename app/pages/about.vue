@@ -91,7 +91,7 @@ onMounted(() => {
   if (!heroTrigger.value || !heroVideo.value) return
 
   heroTween = $gsap.to(heroVideo.value, {
-    yPercent: -10,
+    yPercent: -15,
     ease: "none",
     scrollTrigger: {
       trigger: heroTrigger.value,

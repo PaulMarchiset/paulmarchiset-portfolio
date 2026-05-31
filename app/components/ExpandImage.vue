@@ -14,8 +14,12 @@ const props = withDefaults(
   defineProps<{
     // Starting scale before it grows in. 0.92 ≈ a 4% inset on each side: subtle.
     from?: number
+    // Corner radius while growing in, matching the homepage hero (2rem). It
+    // shrinks to 0 in step with the scale so the frame is square once it has
+    // reached full size at the end of the scroll. Pass "0" to disable.
+    radius?: string
   }>(),
-  { from: 0.98 }
+  { from: 0.98, radius: "2rem" }
 )
 
 const { $gsap } = useNuxtApp()
@@ -28,11 +32,15 @@ onMounted(() => {
   // Respect reduced-motion: leave the image at full width, static.
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
+  const round = props.radius && props.radius !== "0"
+
   tween = $gsap.fromTo(
     el.value,
-    { scale: props.from },
+    { scale: props.from, ...(round && { borderRadius: props.radius }) },
     {
       scale: 1,
+      // Square off the corners in lockstep with the growth to full size.
+      ...(round && { borderRadius: "0rem" }),
       ease: "none",
       scrollTrigger: {
         trigger: el.value,
@@ -52,7 +60,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="el" class="expand-image">
+  <div ref="el" class="expand-image" :style="{ borderRadius: radius }">
     <slot />
   </div>
 </template>
@@ -62,5 +70,7 @@ onBeforeUnmount(() => {
   /* Grows toward the centre, leaving an even inset on all sides while small. */
   transform-origin: center center;
   will-change: transform;
+  /* Clip the slotted image to the animated corner radius. */
+  overflow: hidden;
 }
 </style>

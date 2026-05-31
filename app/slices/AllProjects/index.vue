@@ -34,6 +34,12 @@ onMounted(async () => {
   const wrappers = document.querySelectorAll<HTMLElement>(".project-image-reveal");
   if (!wrappers.length) return;
 
+  // Reveal earlier on mobile: fire when the image top is lower in the viewport
+  // (nearer the bottom) so it isn't still hidden when scrolled into view.
+  const start = window.matchMedia("(max-width: 768px)").matches
+    ? "top 70%"
+    : "top 65%";
+
   wrappers.forEach((el, i) => {
     $gsap.fromTo(
       el,
@@ -45,7 +51,7 @@ onMounted(async () => {
         ease: "cubic-bezier(0.83, 0, 0.29, 0.99)",
         scrollTrigger: {
           trigger: el,
-          start: "top 65%",
+          start,
           once: true,
         },
       }
