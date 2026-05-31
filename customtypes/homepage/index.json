@@ -11,6 +11,9 @@
         "fieldset": "Slice Zone",
         "config": {
           "choices": {
+            "all_photos": {
+              "type": "SharedSlice"
+            },
             "all_projects": {
               "type": "SharedSlice"
             },

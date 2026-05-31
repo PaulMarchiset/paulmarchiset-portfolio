@@ -19,7 +19,7 @@ const props = withDefaults(
     // reached full size at the end of the scroll. Pass "0" to disable.
     radius?: string
   }>(),
-  { from: 0.98, radius: "2rem" }
+  { from: 0.98, radius: "1rem" }
 )
 
 const { $gsap } = useNuxtApp()

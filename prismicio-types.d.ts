@@ -334,7 +334,10 @@ export type FooterDocument<Lang extends string = string> =
     Lang
   >;
 
-type HomepageDocumentDataSlicesSlice = AllProjectsSlice | NameSlice;
+type HomepageDocumentDataSlicesSlice =
+  | AllPhotosSlice
+  | AllProjectsSlice
+  | NameSlice;
 
 /**
  * Content for Homepage documents
@@ -732,6 +735,51 @@ type AboutSliceVariation = AboutSliceDefault;
  * - **Documentation**: https://prismic.io/docs/slice
  */
 export type AboutSlice = prismic.SharedSlice<"about", AboutSliceVariation>;
+
+/**
+ * Primary content in *AllPhotos → Default → Primary*
+ */
+export interface AllPhotosSliceDefaultPrimary {
+  /**
+   * photo field in *AllPhotos → Default → Primary*
+   *
+   * - **Field Type**: Content Relationship
+   * - **Placeholder**: *None*
+   * - **API ID Path**: all_photos.default.primary.photo
+   * - **Documentation**: https://prismic.io/docs/field#link-content-relationship
+   */
+  photo: prismic.ContentRelationshipField<"photo">;
+}
+
+/**
+ * Default variation for AllPhotos Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: Default
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type AllPhotosSliceDefault = prismic.SharedSliceVariation<
+  "default",
+  Simplify<AllPhotosSliceDefaultPrimary>,
+  never
+>;
+
+/**
+ * Slice variation for *AllPhotos*
+ */
+type AllPhotosSliceVariation = AllPhotosSliceDefault;
+
+/**
+ * AllPhotos Shared Slice
+ *
+ * - **API ID**: `all_photos`
+ * - **Description**: AllPhotos
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type AllPhotosSlice = prismic.SharedSlice<
+  "all_photos",
+  AllPhotosSliceVariation
+>;
 
 /**
  * Primary content in *AllProjects → Default → Primary*
@@ -1564,6 +1612,10 @@ declare module "@prismicio/client" {
       AboutSliceDefaultPrimary,
       AboutSliceVariation,
       AboutSliceDefault,
+      AllPhotosSlice,
+      AllPhotosSliceDefaultPrimary,
+      AllPhotosSliceVariation,
+      AllPhotosSliceDefault,
       AllProjectsSlice,
       AllProjectsSliceDefaultPrimary,
       AllProjectsSliceVariation,

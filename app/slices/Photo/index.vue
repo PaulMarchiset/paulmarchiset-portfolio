@@ -36,55 +36,86 @@ const filteredPhotos = computed(() => {
   )
 })
 
-// On mobile the album filter is a single horizontally-scrolling line, so keep
-// the active album centered in view as it changes.
-const albumStrip = ref<HTMLElement | null>(null)
-const scrollSelectedIntoView = () => {
-  const strip = albumStrip.value
-  const active = strip?.querySelector<HTMLElement>('[data-active="true"]')
-  if (!strip || !active) return
-  strip.scrollTo({
-    left: active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2,
-    behavior: 'smooth',
-  })
+// Desktop shows the inline em-dash list; mobile collapses it into a dropdown.
+const isAlbumMenuOpen = ref(false)
+const selectAlbum = (album: string) => {
+  selectedAlbum.value = album
+  isAlbumMenuOpen.value = false
 }
 
-onMounted(async () => {
-  const randomAlbum = allAlbums.value[Math.floor(Math.random() * allAlbums.value.length)]
+const route = useRoute()
 
-  if (!selectedAlbum.value && allAlbums.value.length > 0) {
+onMounted(() => {
+  // Honour an album passed via the URL (e.g. linked from the homepage strip),
+  // otherwise fall back to a random album.
+  const queryAlbum = typeof route.query.album === 'string' ? route.query.album : null
+
+  if (queryAlbum && allAlbums.value.includes(queryAlbum)) {
+    selectedAlbum.value = queryAlbum
+  } else if (!selectedAlbum.value && allAlbums.value.length > 0) {
+    const randomAlbum = allAlbums.value[Math.floor(Math.random() * allAlbums.value.length)]
     selectedAlbum.value = randomAlbum ?? null
   }
-
-  await nextTick()
-  scrollSelectedIntoView()
-})
-
-watch(selectedAlbum, async () => {
-  await nextTick()
-  scrollSelectedIntoView()
 })
 </script>
 
 <template>
-  <section class="p-8 lg:p-12 flex flex-col gap-32 bg-(--main-white)">
-    <div
-      ref="albumStrip"
-      class="album-strip group flex flex-nowrap overflow-x-auto lg:flex-wrap lg:overflow-visible items-center gap-x-1 lg:gap-x-2 text-black font-light text-3xl relative">
-      <template v-for="(album, index) in allAlbums" :key="album">
+  <section class="p-8 lg:p-12 flex flex-col gap-16 lg:gap-24 bg-(--main-white) text-black">
+    <!-- Editorial masthead: active album as the title, switcher alongside it -->
+    <header class="flex flex-col gap-8 lg:flex-row lg:items-baseline lg:justify-between">
+      <!-- Title: plain on desktop, doubles as the dropdown trigger on mobile -->
+      <div class="relative lg:contents">
         <button
-          :data-active="selectedAlbum === album"
-          :class="[selectedAlbum === album ? 'text-black' : '']"
-          class="shrink-0 whitespace-nowrap"
-          @click="selectedAlbum = album">
-          {{ album }}
+          type="button"
+          class="flex items-center gap-3 lg:pointer-events-none"
+          :aria-expanded="isAlbumMenuOpen"
+          aria-label="Filter by album"
+          @click="isAlbumMenuOpen = !isAlbumMenuOpen">
+          <h2 class="font-serif font-light text-5xl lg:text-6xl leading-(--leading-title) capitalize shrink-0">
+            {{ selectedAlbum }}
+          </h2>
+          <svg
+            class="album-chevron lg:hidden w-5 h-5 transition-transform duration-300 ease-out shrink-0"
+            :class="{ 'rotate-180': isAlbumMenuOpen }"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
         </button>
-        <span v-if="index < allAlbums.length - 1" class="shrink-0 mx-1 select-none">—</span>
-      </template>
-    </div>
+
+        <!-- Mobile dropdown -->
+        <div v-show="isAlbumMenuOpen" class="lg:hidden fixed inset-0 z-20" @click="isAlbumMenuOpen = false" />
+        <Transition name="album-menu">
+          <div
+            v-show="isAlbumMenuOpen"
+            class="album-menu lg:hidden absolute top-full left-0 z-30 mt-4 flex flex-col items-start gap-3 bg-(--main-white) text-2xl font-light">
+            <button
+              v-for="album in allAlbums"
+              :key="album"
+              :data-active="selectedAlbum === album"
+              class="w-fit capitalize text-left"
+              @click="selectAlbum(album)">
+              {{ album }}
+            </button>
+          </div>
+        </Transition>
+      </div>
+
+      <!-- Desktop inline switcher -->
+      <div
+        class="album-strip hidden lg:flex flex-wrap justify-end items-center gap-x-2 font-light text-3xl max-w-[55%]">
+        <template v-for="(album, index) in allAlbums" :key="album">
+          <button
+            :data-active="selectedAlbum === album"
+            class="shrink-0 whitespace-nowrap capitalize"
+            @click="selectAlbum(album)">
+            {{ album }}
+          </button>
+          <span v-if="index < allAlbums.length - 1" class="shrink-0 mx-1 select-none">—</span>
+        </template>
+      </div>
+    </header>
 
     <div class="flex flex-col gap-6 items-center">
-      <h3 class="font-light font-serif text-5xl">{{ selectedAlbum }}</h3>
       <div v-for="(photoItem, idx) in filteredPhotos" :key="idx" class="mb-16 text-base capitalize font-light">
         <!-- <div
         v-if="photoItem.photo?.dimensions?.height && photoItem.photo?.dimensions?.width && (photoItem.photo.dimensions.height > photoItem.photo.dimensions.width) || (photoItem.photo.dimensions.height === photoItem.photo.dimensions.width)"
@@ -112,28 +143,49 @@ watch(selectedAlbum, async () => {
 </template>
 
 <style scoped>
-.group button,
-.group span {
-  opacity: 1;
+/* Album switcher: the active album is bold, the rest dimmed; hovering the list
+   previews another choice (active dims while you point at a neighbour). */
+.album-strip button {
+  opacity: 0.4;
   transition: opacity 0.2s ease;
 }
 
-.group:hover button:hover {
+.album-strip button[data-active="true"] {
+  opacity: 1;
+}
+
+.album-strip span {
+  opacity: 0.4;
+}
+
+.album-strip:hover button:not(:hover) {
+  opacity: 0.4;
+}
+
+.album-strip:hover button:hover {
+  opacity: 1;
   cursor: pointer;
 }
 
-.group:hover button:not(:hover),
-.group:hover span {
-  opacity: 0.5;
+/* Mobile dropdown options: active is bold, the rest dimmed */
+.album-menu button {
+  opacity: 0.4;
+  transition: opacity 0.2s ease;
 }
 
-/* Mobile: hide the scrollbar on the horizontally-scrolling album strip */
-.album-strip {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+.album-menu button[data-active="true"] {
+  opacity: 1;
 }
 
-.album-strip::-webkit-scrollbar {
-  display: none;
+/* Dropdown open / close */
+.album-menu-enter-active,
+.album-menu-leave-active {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.album-menu-enter-from,
+.album-menu-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
 }
 </style>
