@@ -5,7 +5,12 @@
 		"primary": {
 			"about": {
 				"__TYPE__": "FieldContent",
-				"value": "have",
+				"value": "Paul Marchiset is a graphic designer and videographer based in Paris, working across brand identity, art direction and film.",
+				"type": "Text"
+			},
+			"testimonial": {
+				"__TYPE__": "FieldContent",
+				"value": "I care about work that feels considered — every frame, every mark placed on purpose. I like sitting with an idea until it earns its form, then making it move.",
 				"type": "Text"
 			}
 		},

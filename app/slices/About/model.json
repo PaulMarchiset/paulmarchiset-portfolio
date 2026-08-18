@@ -18,6 +18,13 @@
             "label": "about",
             "placeholder": ""
           }
+        },
+        "testimonial": {
+          "type": "Text",
+          "config": {
+            "label": "testimonial (first person)",
+            "placeholder": ""
+          }
         }
       },
       "items": {}

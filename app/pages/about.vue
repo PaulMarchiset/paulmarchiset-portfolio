@@ -22,6 +22,14 @@ const metaDescription = computed(
 )
 const metaImage = computed(() => page.value?.data.meta_image?.url || undefined)
 
+// Feed the About slice's own copy into the Person schema so answer engines have a
+// structured, first-party description to cite — the third-person "about" as the
+// description, the first-person line as an extra self-description.
+const aboutSlice = computed(() => {
+  const s = page.value?.data.slices?.find((sl) => sl.slice_type === 'about')
+  return s && s.slice_type === 'about' ? s.primary : undefined
+})
+
 useSeoMeta({
   title: metaTitle,
   description: metaDescription,
@@ -41,16 +49,22 @@ useHead({
   script: [
     {
       type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'AboutPage',
-        url: canonicalUrl,
-        mainEntity: {
+      innerHTML: computed(() => {
+        const person: Record<string, unknown> = {
           '@type': 'Person',
           name: 'Paul Marchiset',
           url: siteUrl,
           jobTitle: 'Graphic Designer & Videographer',
-        },
+        }
+        if (aboutSlice.value?.about) person.description = aboutSlice.value.about
+        if (aboutSlice.value?.testimonial) person.disambiguatingDescription = aboutSlice.value.testimonial
+
+        return JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'AboutPage',
+          url: canonicalUrl,
+          mainEntity: person,
+        })
       }),
     },
   ],
