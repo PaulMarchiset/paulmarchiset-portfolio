@@ -22,7 +22,7 @@ function copyEmail() {
   }
 }
 
-const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const time = useParisTime();
 
 const mousePosition = reactive({ x: 0, y: 0 });
 
