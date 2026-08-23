@@ -42,10 +42,15 @@ const props = withDefaults(
     // @layer utilities — and unlayered always wins, so a `sticky` or `absolute`
     // passed through wrapperClass would be silently overridden.
     position?: "relative" | "absolute" | "sticky"
+    // Aspect ratio for the frame. It has to be a prop rather than a style bound
+    // from the call site: inheritAttrs is false here, so a `style` passed in is
+    // swallowed into $attrs and reversed onto the inner <img>, leaving the frame
+    // with no width at all.
+    ratio?: number
     // Above-the-fold images should not be lazy — it delays the LCP.
     eager?: boolean
   }>(),
-  { imgixParams: undefined, wrapperClass: undefined, position: "relative", thumbWidth: 32, eager: false }
+  { imgixParams: undefined, wrapperClass: undefined, position: "relative", ratio: undefined, thumbWidth: 32, eager: false }
 )
 
 const attrs = useAttrs()
@@ -164,7 +169,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span v-if="hasImage" ref="root" class="pixel-image" :class="wrapperClass" :style="{ position }">
+  <span v-if="hasImage" ref="root" class="pixel-image" :class="wrapperClass" :style="{ position, aspectRatio: ratio ? String(ratio) : undefined }">
     <img
       v-if="thumbSrc"
       :src="thumbSrc"

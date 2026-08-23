@@ -3,6 +3,8 @@ import type { Content } from "@prismicio/client";
 import { computed, onMounted, nextTick } from "vue";
 import { getSliceComponentProps } from "@prismicio/vue";
 
+import { slugifyAlbum } from "~/utils/albums";
+
 const { $gsap } = useNuxtApp();
 
 defineProps(getSliceComponentProps<Content.AllPhotosSlice>(["slice", "index", "slices", "context"]));
@@ -110,7 +112,7 @@ onMounted(async () => {
         <NuxtLink
           v-for="(item, i) in leftPhotos"
           :key="`l-${i}`"
-          :to="item.album ? { path: '/photo', query: { album: item.album } } : '/photo'"
+          :to="item.album ? `/photo/${slugifyAlbum(item.album)}` : '/photo'"
           :aria-label="item.album ? `See the ${item.album} album` : 'See all photos'"
           :class="itemWidth(i)"
           class="group block"
@@ -133,7 +135,7 @@ onMounted(async () => {
         <NuxtLink
           v-for="(item, i) in rightPhotos"
           :key="`r-${i}`"
-          :to="item.album ? { path: '/photo', query: { album: item.album } } : '/photo'"
+          :to="item.album ? `/photo/${slugifyAlbum(item.album)}` : '/photo'"
           :aria-label="item.album ? `See the ${item.album} album` : 'See all photos'"
           :class="itemWidth(i + 1)"
           class="group block"
