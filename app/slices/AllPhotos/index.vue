@@ -3,7 +3,7 @@ import type { Content } from "@prismicio/client";
 import { computed, onMounted, nextTick } from "vue";
 import { getSliceComponentProps } from "@prismicio/vue";
 
-const { $gsap, $ScrollTrigger } = useNuxtApp();
+const { $gsap } = useNuxtApp();
 
 defineProps(getSliceComponentProps<Content.AllPhotosSlice>(["slice", "index", "slices", "context"]));
 
@@ -88,8 +88,6 @@ onMounted(async () => {
     );
   });
 
-  window.addEventListener("load", () => $ScrollTrigger.refresh());
-  setTimeout(() => $ScrollTrigger.refresh(), 500);
 });
 </script>
 
@@ -118,10 +116,10 @@ onMounted(async () => {
           class="group block"
         >
           <div class="photo-reveal overflow-hidden">
-            <PrismicImage
+            <PixelImage
               :field="item.photo"
               :imgixParams="photoParams"
-              loading="lazy"
+              wrapper-class="w-full"
               class="w-full h-auto object-cover transition duration-300 ease-in-out group-hover:brightness-75"
             />
           </div>
@@ -141,10 +139,10 @@ onMounted(async () => {
           class="group block"
         >
           <div class="photo-reveal overflow-hidden">
-            <PrismicImage
+            <PixelImage
               :field="item.photo"
               :imgixParams="photoParams"
-              loading="lazy"
+              wrapper-class="w-full"
               class="w-full h-auto object-cover transition duration-300 ease-in-out group-hover:brightness-75"
             />
           </div>

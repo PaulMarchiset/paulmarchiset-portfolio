@@ -1,83 +1,71 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useMenuStore } from '@/stores/menu'
+import { nextTick } from 'vue'
+import { useCurtain } from '@/composables/useCurtain'
 
-const menuStore = useMenuStore()
 const nuxtApp = useNuxtApp()
-const { $ScrollTrigger } = nuxtApp
+const { $ScrollTrigger, $gsap } = nuxtApp
 const lenisInstance = useLenisInstance()
+const curtain = useCurtain()
 
-// Keep the transition as a plain (dynamic) name string — exactly as before.
-// Passing a transition *object with JS hooks* here overrides the hooks Nuxt
-// uses internally to coordinate the page <Transition> with Suspense, which
-// leaves #main empty and stalls navigation.
-const transitionName = computed(() => (menuStore.isOpen ? 'fade' : 'scale-slide'))
+// There is no Vue page transition any more. Navigation is driven by <PageCurtain>
+// instead: the global `curtain` middleware holds the route until the panel covers
+// the viewport, and everything below happens underneath it.
+//
+// That inversion is the point. Each of these steps used to be visible — the
+// scroll snapping back, the menu's leftover transforms, ScrollTrigger re-measuring
+// after the page had already appeared. None of them changed; they just no longer
+// happen in front of anyone.
 
-// Instead, drive side effects off Nuxt's runtime hooks, which fire *around* the
-// transition without replacing its mechanics.
+// How long to wait on the pixelated placeholders before lifting the panel. They
+// are ~1KB each, so this is nearly always instant; the cap exists only so a dead
+// connection can't trap someone behind a blank colour.
+const PLACEHOLDER_TIMEOUT = 500
 
-// Suspense for the incoming page has resolved and it's about to render — reset
-// the scroll position here so it isn't seen settling after the page appears.
-// This is also the reliable "new page is loaded" signal (it fires for every
-// navigation, including async/Suspense pages), so close the menu here so it
-// lifts to reveal the page that just arrived. We deliberately do NOT key this
-// off page:transition:finish — that hook fires after the CSS enter transition
-// and is unreliable with Suspense-async pages, which left the menu stuck open.
-nuxtApp.hook('page:finish', () => {
+function waitForPlaceholders() {
+  // Deliberately the *placeholders*, not the images. Waiting on full images would
+  // make the panel's duration depend on the network, which is exactly what a
+  // panel with no logo can't afford. The real images resolve after the lift, on
+  // screen, through the pixel ramp — which is the point of that ramp.
+  const thumbs = Array.from(
+    document.querySelectorAll<HTMLImageElement>('#main-content img.pixel-image_thumb')
+  ).filter((img) => img.getBoundingClientRect().top < window.innerHeight)
+
+  if (!thumbs.length) return Promise.resolve()
+
+  return Promise.race([
+    Promise.all(thumbs.map((img) => img.decode().catch(() => {}))),
+    new Promise((resolve) => setTimeout(resolve, PLACEHOLDER_TIMEOUT)),
+  ])
+}
+
+// Suspense for the incoming page has resolved and it is in the DOM — but still
+// behind the panel. This is the only safe window to put the page in order.
+nuxtApp.hook('page:finish', async () => {
+  if (import.meta.server) return
+
+  await nextTick()
+
+  // The menu's retraction may still be mid-flight under the panel. Kill it and
+  // clear its offsets outright rather than waiting it out: its end state is the
+  // natural position we want anyway, and there is nothing on screen to tell the
+  // difference. This is also what keeps the scroll reset below safe — those
+  // offsets are derived from a scroll position we are about to invalidate.
+  $gsap.killTweensOf(['#main', '#main-content'])
+  $gsap.set(['#main', '#main-content'], { clearProps: 'all' })
+
   lenisInstance.value?.scrollTo(0, { immediate: true, force: true })
-  if (menuStore.isOpen) menuStore.toggleMenu()
-})
-
-// The new page is fully on screen: re-measure Lenis and refresh ScrollTrigger so
-// the reveal animations fire against correct coordinates.
-nuxtApp.hook('page:transition:finish', () => {
   lenisInstance.value?.resize()
   $ScrollTrigger.refresh()
+
+  await waitForPlaceholders()
+  await curtain.value?.reveal()
 })
 </script>
 
 <template>
   <div>
     <NuxtLayout>
-      <NuxtPage :transition="transitionName" />
+      <NuxtPage />
     </NuxtLayout>
   </div>
 </template>
-
-<style scoped>
-/* Fade transition */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.5s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-.fade-enter-to,
-.fade-leave-from {
-  opacity: 1;
-}
-
-/* Scale and slide transition */
-.scale-slide-enter-active,
-.scale-slide-leave-active {
-  transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-}
-.scale-slide-enter-from {
-  transform: translateY(30px) scale(0.95);
-  opacity: 0;
-}
-.scale-slide-enter-to {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-}
-.scale-slide-leave-from {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-}
-.scale-slide-leave-to {
-  transform: translateY(30px) scale(0.95);
-  opacity: 0;
-}
-</style>

@@ -82,6 +82,12 @@ const collaborators = computed(() => {
 const hasCollaborators = computed(() => collaborators.value.length > 0)
 
 
+
+// Drives the colour <PageCurtain> uses when navigating *to* this page, and the
+// footer theme in the default layout.
+definePageMeta({
+  theme: "light",
+})
 </script>
 
 <template>
@@ -100,7 +106,8 @@ const hasCollaborators = computed(() => collaborators.value.length > 0)
         </div>
       </div>
       <ParallaxImage v-if="page?.data.image_main" class="w-full">
-        <PrismicImage :field="page?.data.image_main" class="block w-full h-full object-cover object-center" />
+        <PixelImage :field="page?.data.image_main" eager wrapper-class="w-full h-full"
+          class="block w-full h-full object-cover object-center" />
       </ParallaxImage>
     </header>
     <div class="flex flex-col gap-32 py-32">

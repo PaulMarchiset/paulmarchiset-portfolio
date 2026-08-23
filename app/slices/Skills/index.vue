@@ -47,9 +47,10 @@ const props = defineProps(
         <div class="lg:hidden mb-12">
           <div v-if="props.slice.primary.image" 
                class="aspect-[4/3] overflow-hidden relative border border-black/5">
-            <PrismicImage 
-              :field="props.slice.primary.image" 
-              class="w-full h-full object-cover absolute transition-transform duration-1000 hover:scale-105" 
+            <PixelImage
+              :field="props.slice.primary.image"
+              position="absolute" wrapper-class="inset-0"
+              class="w-full h-full object-cover transition-transform duration-1000 hover:scale-105"
             />
           </div>
         </div>
@@ -57,9 +58,10 @@ const props = defineProps(
       <div class="hidden lg:block lg:col-span-3">
         <div v-if="props.slice.primary.image" 
              class="aspect-[3/4] overflow-hidden relative grayscale transition-filter duration-1000 hover:grayscale-0  border border-black/5">
-          <PrismicImage 
-            :field="props.slice.primary.image" 
-            class="w-full h-full object-cover absolute transition-transform duration-1000 hover:scale-105 " 
+          <PixelImage
+            :field="props.slice.primary.image"
+            position="absolute" wrapper-class="inset-0"
+            class="w-full h-full object-cover transition-transform duration-1000 hover:scale-105"
           />
         </div>
       </div>

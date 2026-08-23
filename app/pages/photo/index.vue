@@ -52,6 +52,12 @@ useHead({
     },
   ],
 })
+
+// Drives the colour <PageCurtain> uses when navigating *to* this page, and the
+// footer theme in the default layout.
+definePageMeta({
+  theme: "light",
+})
 </script>
 
 <template>

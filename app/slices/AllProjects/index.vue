@@ -3,7 +3,7 @@ import type { Content } from "@prismicio/client";
 import { ref, computed, onMounted, nextTick } from "vue";
 import { getSliceComponentProps } from "@prismicio/vue";
 
-const { $gsap, $ScrollTrigger } = useNuxtApp();
+const { $gsap } = useNuxtApp();
 
 // Props from Prismic Slice
 const props = defineProps(getSliceComponentProps<Content.AllProjectsSlice>(["slice", "index", "slices", "context"]));
@@ -59,8 +59,6 @@ onMounted(async () => {
   });
 
   // Recalculate trigger positions after images load (their height affects layout)
-  window.addEventListener("load", () => $ScrollTrigger.refresh());
-  setTimeout(() => $ScrollTrigger.refresh(), 500);
 });
 </script>
 
@@ -75,11 +73,11 @@ onMounted(async () => {
     <article class="grid grid-cols-1 md:grid-cols-2 gap-4 py-4 px-4 lg:px-8">
       <NuxtLink :to="`/project/${project.uid}`" :aria-label="`Go to ${project.data.name}`" v-for="project in favoriteProjects" :key="project.id" class="flex flex-col gap-2">
         <div class="project-image-reveal relative w-full overflow-hidden group">
-          <PrismicImage
+          <PixelImage
             :field="project.data.image_main"
             :imgixParams="cardImageParams"
-            loading="lazy"
-            class="aspect-5/4 lg:aspect-3/2 max-h-[500px] w-full object-cover transition duration-300 ease-in-out group-hover:brightness-75"
+            wrapper-class="aspect-5/4 lg:aspect-3/2 max-h-[500px] w-full"
+            class="w-full h-full object-cover transition duration-300 ease-in-out group-hover:brightness-75"
           />
 
           <p class="project-name-badge absolute top-5 left-5 px-4 py-2 bg-(--main-white) text-black text-sm font-light z-20">

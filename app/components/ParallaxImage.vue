@@ -19,7 +19,7 @@ const props = withDefaults(
   { speed: 10, fill: false }
 )
 
-const { $gsap, $ScrollTrigger } = useNuxtApp()
+const { $gsap } = useNuxtApp()
 
 const frame = ref<HTMLElement | null>(null)
 const inner = ref<HTMLElement | null>(null)
@@ -45,12 +45,6 @@ onMounted(() => {
       },
     }
   )
-
-  // Frame height depends on the image, so re-measure once it has loaded.
-  const img = inner.value.querySelector("img")
-  if (img && !img.complete) {
-    img.addEventListener("load", () => $ScrollTrigger.refresh(), { once: true })
-  }
 })
 
 onBeforeUnmount(() => {

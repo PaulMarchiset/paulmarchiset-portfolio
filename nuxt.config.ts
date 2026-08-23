@@ -14,7 +14,10 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   app: {
-    pageTransition: { name: "scale-slide" },
+    // Navigation is driven by <PageCurtain> and the `curtain` middleware, not by
+    // a Vue transition. Leaving one enabled would animate the page swap that
+    // already happens hidden behind the panel.
+    pageTransition: false,
     head: {
       htmlAttrs: {
         lang: "en",

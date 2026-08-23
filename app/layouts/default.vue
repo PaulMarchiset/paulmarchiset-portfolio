@@ -90,6 +90,8 @@ onMounted(() => {
         <LayoutFooter :theme="theme"/>
       </div>
     </div>
+
+    <PageCurtain />
   </VueLenis>
 </template>
 

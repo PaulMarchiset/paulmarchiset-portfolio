@@ -15,6 +15,6 @@ const props = defineProps(
 
 <template>
     <ExpandImage class="w-full">
-      <PrismicImage :field="props.slice.primary.image" class="block w-full" />
+      <PixelImage :field="props.slice.primary.image" wrapper-class="w-full" class="block w-full" />
     </ExpandImage>
 </template>

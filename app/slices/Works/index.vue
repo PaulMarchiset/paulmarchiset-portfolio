@@ -71,10 +71,10 @@ const currentImage = ref<any>(null);
   </nav>
 
   <div class="col-start-2 col-end-8 row-start-2 row-end-9 bg-cover bg-center">
-    <PrismicImage
+    <PixelImage
       :field="currentImage"
       :imgixParams="desktopImageParams"
-      loading="lazy"
+      wrapper-class="h-full w-full"
       class="h-full w-full object-cover"
     />
   </div>
@@ -92,10 +92,10 @@ const currentImage = ref<any>(null);
           item.name }}</p>
       <div
         class="project-image relative col-start-1 col-span-5 row-start-1 lg:row-start-2 lg:row-span-7 lg:col-start-3 lg:col-span-4 bg-amber-200 object-cover aspect-[3/2] lg:aspect-auto">
-        <PrismicImage
+        <PixelImage
           :field="item.image"
           :imgixParams="mobileImageParams"
-          loading="lazy"
+          wrapper-class="h-full w-full"
           class="h-full w-full object-cover"
         />
         </div>

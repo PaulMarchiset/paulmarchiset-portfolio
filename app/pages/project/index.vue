@@ -120,10 +120,6 @@ const runReveal = () => {
 onMounted(async () => {
   await nextTick()
   runReveal()
-
-  // Recalculate trigger positions after images load (their height affects layout)
-  window.addEventListener("load", () => $ScrollTrigger.refresh())
-  setTimeout(() => $ScrollTrigger.refresh(), 500)
 })
 
 // The grid re-renders when the category filter changes, so re-run the reveal.
@@ -165,11 +161,11 @@ definePageMeta({
     <section class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-8 p-4">
        <NuxtLink :to="`/project/${project.uid}`" :aria-label="`Go to ${project.data.name}`" v-for="project in filteredProjects" :key="project.id" class="flex flex-col gap-2">
         <div class="project-image-reveal relative w-full overflow-hidden group">
-          <PrismicImage
+          <PixelImage
             :field="project.data.image_main"
             :imgixParams="cardImageParams"
-            loading="lazy"
-            class="aspect-5/4 lg:aspect-3/2 max-h-[500px] w-full object-cover transition duration-300 ease-in-out group-hover:brightness-75"
+            wrapper-class="aspect-5/4 lg:aspect-3/2 max-h-[500px] w-full"
+            class="w-full h-full object-cover transition duration-300 ease-in-out group-hover:brightness-75"
           />
 
           <div class="absolute top-5 left-5 flex flex-col items-start gap-2 z-20">

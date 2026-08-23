@@ -2,13 +2,9 @@ import type { RouterConfig } from '@nuxt/schema'
 
 // https://router.vuejs.org/api/interfaces/routeroptions.html#scrollbehavior
 export default <RouterConfig>{
-  scrollBehavior(to, from, savedPosition) {
-    // If user used back/forward button, keep the saved position
-    if (savedPosition) {
-      return savedPosition
-    }
-
-    // Always scroll to top on route change
-    return { top: 0 }
-  }
+  // Scroll is reset in app.vue's `page:finish` hook, while <PageCurtain> covers
+  // the viewport. Letting the router move the scroll position too would fight
+  // Lenis — which owns it — and would fire at the wrong moment besides: the
+  // router scrolls as the route resolves, before the new page is in the DOM.
+  scrollBehavior: () => false,
 }
