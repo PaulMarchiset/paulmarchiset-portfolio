@@ -119,21 +119,20 @@ definePageMeta({
       </figure>
     </div>
 
-    <!-- Same end-of-page figure as a project: the name carrying the width, and an
-         outlined pill on the far right that inverts on hover. -->
+    <!-- The bordered pill belongs to outbound links (a project’s "view more").
+         Internal navigation on this site reads as text followed by an arrow —
+         the same figure as "See all projects" on the homepage. -->
     <NuxtLink
       v-if="nextAlbum && nextAlbum.slug !== album.slug"
       :to="`/photo/${nextAlbum.slug}`"
       :aria-label="`Open the ${nextAlbum.name} album`"
-      class="next-album group mt-56 px-4 lg:px-8 flex flex-col md:flex-row gap-8 md:gap-6 justify-between items-start md:items-center"
+      class="next-album group mt-56 px-4 lg:px-8 flex flex-col md:flex-row gap-8 md:gap-6 justify-between md:items-end"
     >
       <h2 class="next-name font-serif font-light capitalize">
         {{ nextAlbum.name }}
       </h2>
-      <span
-        class="text-xl leading-none font-light rounded-full border text-black px-5 py-3 h-fit flex items-center justify-center shrink-0 group-hover:bg-black group-hover:text-white transition-colors duration-300"
-      >
-        Next album
+      <span class="next-cta flex items-center gap-3 font-sans font-light text-xl shrink-0 opacity-75 md:pb-4">
+        Next album <Arrow />
       </span>
     </NuxtLink>
   </section>
@@ -157,6 +156,14 @@ definePageMeta({
 
 .group:hover .next-name {
   transform: translateX(12px);
+}
+
+.next-cta {
+  transition: opacity 0.3s cubic-bezier(0.83, 0, 0.29, 0.99);
+}
+
+.group:hover .next-cta {
+  opacity: 1;
 }
 
 @media (max-width: 1023px) {

@@ -206,7 +206,7 @@ definePageMeta({
 
 .group:hover button:not(:hover),
 .group:hover span {
-  opacity: 0.3;
+  opacity: 0.9;
 }
 
 .nuxt-link-hover {

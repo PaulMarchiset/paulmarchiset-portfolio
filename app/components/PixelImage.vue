@@ -152,19 +152,49 @@ async function startRamp(img: HTMLImageElement) {
   ramping.value = false
 }
 
+// The ramp runs only once the frame is actually on screen.
+//
+// It is six canvas repaints, and `loading="lazy"` is not a good enough proxy for
+// visibility: browsers start lazy images roughly a screen and a half early, and
+// a cached one fires its load before it is anywhere near the viewport. Running
+// them off screen spends main-thread time exactly while the page is still laying
+// out — and nobody sees the reveal anyway.
+let observer: IntersectionObserver | null = null
+let loadedImg: HTMLImageElement | null = null
+let onScreen = false
+
+function rampWhenReady() {
+  if (!onScreen || !loadedImg) return
+  const img = loadedImg
+  loadedImg = null
+  startRamp(img)
+}
+
 function onLoad(event: Event) {
-  startRamp(event.target as HTMLImageElement)
+  loadedImg = event.target as HTMLImageElement
+  rampWhenReady()
 }
 
 onMounted(() => {
   // A cached image can finish loading before Vue attaches the listener, in which
   // case `load` never fires and the ramp would silently never play.
   const img = root.value?.querySelector<HTMLImageElement>("img.pixel-image_img")
-  if (img?.complete) startRamp(img)
-})
+  if (img?.complete) loadedImg = img
 
+  if (!root.value) return
+  observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return
+    onScreen = true
+    observer?.disconnect()
+    observer = null
+    rampWhenReady()
+  })
+  observer.observe(root.value)
+})
 onBeforeUnmount(() => {
   cancelled = true
+  observer?.disconnect()
+  observer = null
 })
 </script>
 

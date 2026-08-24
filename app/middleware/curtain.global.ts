@@ -1,4 +1,4 @@
-import { useCurtain } from "~/composables/useCurtain"
+import { useCurtain, useCurtainSkip } from "~/composables/useCurtain"
 import { useMenuStore } from "~/stores/menu"
 
 // Holds the navigation until the panel has covered the viewport. Nuxt waits on
@@ -9,6 +9,12 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
   if (import.meta.server) return
   // On the very first render there is nothing to cover, and `from` mirrors `to`.
   if (to.fullPath === from.fullPath) return
+
+  const skip = useCurtainSkip()
+  if (skip.value) {
+    skip.value = false
+    return
+  }
 
   const curtain = useCurtain()
   if (!curtain.value) return

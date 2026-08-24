@@ -4,7 +4,8 @@ import { useHead, useSeoMeta } from '@unhead/vue'
 import { usePrismic } from '@prismicio/vue'
 import { useRoute } from 'vue-router'
 
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
+import { useProjectHistoryStore } from '~/stores/projectHistory'
 
 const prismic = usePrismic()
 const route = useRoute()
@@ -12,6 +13,55 @@ const { data: page } = await useAsyncData(`project-${route.params.uid}`, () =>
   prismic.client.getByUID('project', route.params.uid as string)
 )
 
+// The uid is captured once rather than read reactively. During a navigation the
+// route changes while this page is still mounted, and a reactive read would
+// quietly re-pick the "next" project under the visitor mid-transition.
+const currentUid = route.params.uid as string
+
+// Only the four fields the end-of-page block actually shows. Fetching whole
+// project documents here put every slice, image and rich-text field of every
+// project into the payload of every project page.
+const { data: projectIndex } = await useAsyncData('project-index', () =>
+  prismic.client.getAllByType('project', {
+    graphQuery: `{
+      project {
+        name
+        date
+        categories
+        image_main
+      }
+    }`,
+  })
+)
+
+const otherUids = computed(() =>
+  (projectIndex.value ?? [])
+    .map((entry) => entry.uid)
+    .filter((uid): uid is string => Boolean(uid) && uid !== currentUid)
+)
+
+// Drawn on the server so the markup is complete and indexable, then refined on
+// the client against what has already been seen.
+const seed = useState('project-next-seed', () => Math.random())
+const chosenUid = ref<string | null>(null)
+
+const nextUid = computed(() => {
+  if (chosenUid.value) return chosenUid.value
+  const list = otherUids.value
+  if (!list.length) return null
+  return list[Math.floor(Math.abs(seed.value % 1) * list.length)] ?? list[0] ?? null
+})
+
+const nextProject = computed(() =>
+  (projectIndex.value ?? []).find((entry) => entry.uid === nextUid.value) ?? null
+)
+
+const history = useProjectHistoryStore()
+
+onMounted(() => {
+  history.visit(currentUid)
+  chosenUid.value = history.pickNext(otherUids.value, currentUid)
+})
 const projectName = computed(() => page.value?.data.name)
 const projectDate = computed(() => page.value?.data.date)
 const projectCategories = computed(
@@ -85,8 +135,11 @@ const hasCollaborators = computed(() => collaborators.value.length > 0)
 
 // Drives the colour <PageCurtain> uses when navigating *to* this page, and the
 // footer theme in the default layout.
+// The page ends on the next project instead. A footer below it would be caught
+// by the very gesture that block listens for.
 definePageMeta({
   theme: "light",
+  footer: false,
 })
 </script>
 
@@ -140,5 +193,7 @@ definePageMeta({
           </div>
         </div>
     </div>
+
+    <ProjectNextUp :project="nextProject" />
   </section>
 </template>

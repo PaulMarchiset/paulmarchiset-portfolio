@@ -7,6 +7,11 @@ import { useRoute } from "vue-router";
 const { $ScrollTrigger } = useNuxtApp();
 
 const route = useRoute()
+// A project page ends on the next project rather than on the footer: the whole
+// point of that block is that scrolling past it continues into the next piece,
+// and a footer underneath would be caught by the same gesture.
+const showFooter = computed(() => route.meta.footer !== false);
+
 const theme = computed(() => {
   const t = route.meta.theme;
   return t === "dark" ? "dark" : "light";
@@ -87,7 +92,7 @@ onMounted(() => {
     <div id="main" class="z-10 absolute top-0 w-full overflow-clip" style="backface-visibility: hidden">
       <div id="main-content">
         <slot />
-        <LayoutFooter :theme="theme"/>
+        <LayoutFooter v-if="showFooter" :theme="theme"/>
       </div>
     </div>
 

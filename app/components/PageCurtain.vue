@@ -13,6 +13,9 @@ import { useCurtain, type CurtainTheme } from "~/composables/useCurtain"
 // any content to look at, that constancy is the whole signature.
 
 const COVER_MS = 550
+
+// A pass short enough to read as a cut rather than as a gesture. It exists only
+// to hide a scroll reset, not to announce anything.
 const REVEAL_MS = 650
 
 // The site's signature curve — sharp attack, long release. Already shared by the

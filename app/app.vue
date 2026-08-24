@@ -43,16 +43,26 @@ function waitForPlaceholders() {
 nuxtApp.hook('page:finish', async () => {
   if (import.meta.server) return
 
+  // The scroll goes back to the top first, before anything here yields.
+  //
+  // It matters for the one navigation that is not covered — scrolling from a
+  // project into the next. There the reset has to land in the same frame as the
+  // swap, or the browser paints the incoming page at the outgoing offset and the
+  // correction reads as a snap. `force` applies it even while Lenis is stopped,
+  // which is how that block holds the page across the swap.
+  lenisInstance.value?.scrollTo(0, { immediate: true, force: true })
+
   await nextTick()
 
   // The menu's retraction may still be mid-flight under the panel. Kill it and
   // clear its offsets outright rather than waiting it out: its end state is the
   // natural position we want anyway, and there is nothing on screen to tell the
-  // difference. This is also what keeps the scroll reset below safe — those
-  // offsets are derived from a scroll position we are about to invalidate.
+  // difference.
   $gsap.killTweensOf(['#main', '#main-content'])
   $gsap.set(['#main', '#main-content'], { clearProps: 'all' })
 
+  // Again after the patch: the document has its new height now, and the first
+  // reset was measured against the old one.
   lenisInstance.value?.scrollTo(0, { immediate: true, force: true })
   lenisInstance.value?.resize()
   $ScrollTrigger.refresh()
