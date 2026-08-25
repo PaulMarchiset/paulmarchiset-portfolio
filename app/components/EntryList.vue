@@ -2,8 +2,9 @@
 import { ref, computed } from 'vue'
 import type { ImageFieldImage } from '@prismicio/client'
 
-// Shared by the Education and Experience slices, which render the same thing and
-// were drifting into two copies of it.
+// The rows of a Record slice. Education and experience used to be two slices
+// around this component; they are now one slice added twice, so the only thing
+// that ever differed between them — the word above the list — is content.
 //
 // No headings and no rules: the table form was borrowed from a reference that is
 // built on them, and this site is not.

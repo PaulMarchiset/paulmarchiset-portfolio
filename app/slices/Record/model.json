@@ -1,8 +1,8 @@
 {
-  "id": "education",
+  "id": "record",
   "type": "SharedSlice",
-  "name": "Education",
-  "description": "Education",
+  "name": "Record",
+  "description": "A named list of dated entries — experience, education, anything that reads as a record",
   "variations": [
     {
       "id": "default",
@@ -12,6 +12,13 @@
       "description": "Default",
       "imageUrl": "",
       "primary": {
+        "title": {
+          "type": "Text",
+          "config": {
+            "label": "title",
+            "placeholder": "Experience, Education, Awards…"
+          }
+        },
         "entries": {
           "type": "Group",
           "config": {

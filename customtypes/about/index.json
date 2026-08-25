@@ -70,10 +70,7 @@
             "catchphrase": {
               "type": "SharedSlice"
             },
-            "education": {
-              "type": "SharedSlice"
-            },
-            "experience": {
+            "record": {
               "type": "SharedSlice"
             },
             "approach": {

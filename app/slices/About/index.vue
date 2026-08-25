@@ -19,7 +19,11 @@ const testimonial = props.slice.primary.testimonial;
 </script>
 
 <template>
-  <div class="px-8 lg:px-24">
+  <!-- The bio is the only block on this page made of nothing but text, and it is
+       wedged between two full-bleed images. The padding is what stops it reading
+       as a caption to the one above it — it needs room on both sides to be its
+       own beat, well past the page's standard gap between slices. -->
+  <div class="px-8 lg:px-24 py-24 lg:py-40">
     <div class="flex flex-col gap-12 lg:max-w-3xl">
       <!-- The bio opens the section, so it carries no title of its own: there is
            nothing here it could be confused with. -->

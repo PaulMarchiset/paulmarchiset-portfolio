@@ -23,7 +23,9 @@ type AboutDocumentDataSlicesSlice =
   | SkillsSlice
   | AboutSlice
   | BigImageSlice
-  | CatchphraseSlice;
+  | CatchphraseSlice
+  | RecordSlice
+  | ApproachSlice;
 
 /**
  * Content for About documents
@@ -496,6 +498,7 @@ export interface ProjectDocumentDataCategoriesItem {
     | "Typography"
     | "Web Design"
     | "Print Design"
+    | "Product Design"
     | "Web Development"
     | "Video Direction"
     | "Editing"
@@ -709,7 +712,7 @@ export interface AboutSliceDefaultPrimary {
   about: prismic.KeyTextField;
 
   /**
-   * testimonial field in *About → Default → Primary*
+   * testimonial (first person) field in *About → Default → Primary*
    *
    * - **Field Type**: Text
    * - **Placeholder**: *None*
@@ -747,21 +750,6 @@ type AboutSliceVariation = AboutSliceDefault;
 export type AboutSlice = prismic.SharedSlice<"about", AboutSliceVariation>;
 
 /**
- * Primary content in *AllPhotos → Default → Primary*
- */
-export interface AllPhotosSliceDefaultPrimary {
-  /**
-   * photo field in *AllPhotos → Default → Primary*
-   *
-   * - **Field Type**: Content Relationship
-   * - **Placeholder**: *None*
-   * - **API ID Path**: all_photos.default.primary.photo
-   * - **Documentation**: https://prismic.io/docs/field#link-content-relationship
-   */
-  photo: prismic.ContentRelationshipField<"photo">;
-}
-
-/**
  * Default variation for AllPhotos Slice
  *
  * - **API ID**: `default`
@@ -770,7 +758,7 @@ export interface AllPhotosSliceDefaultPrimary {
  */
 export type AllPhotosSliceDefault = prismic.SharedSliceVariation<
   "default",
-  Simplify<AllPhotosSliceDefaultPrimary>,
+  Record<string, never>,
   never
 >;
 
@@ -844,6 +832,98 @@ type AllProjectsSliceVariation = AllProjectsSliceDefault;
 export type AllProjectsSlice = prismic.SharedSlice<
   "all_projects",
   AllProjectsSliceVariation
+>;
+
+/**
+ * Item in *Approach → Default → Primary → statements*
+ */
+export interface ApproachSliceDefaultPrimaryStatementsItem {
+  /**
+   * text field in *Approach → Default → Primary → statements*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: Show the quality through something concrete — never name it
+   * - **API ID Path**: approach.default.primary.statements[].text
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  text: prismic.KeyTextField;
+}
+
+/**
+ * Primary content in *Approach → Default → Primary*
+ */
+export interface ApproachSliceDefaultPrimary {
+  /**
+   * image field in *Approach → Default → Primary*
+   *
+   * - **Field Type**: Image
+   * - **Placeholder**: *None*
+   * - **API ID Path**: approach.default.primary.image
+   * - **Documentation**: https://prismic.io/docs/field#image
+   */
+  image: prismic.ImageField<never>;
+
+  /**
+   * lead top field in *Approach → Default → Primary*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: Short line above the shape — one line break per line
+   * - **API ID Path**: approach.default.primary.lead_top
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  lead_top: prismic.KeyTextField;
+
+  /**
+   * lead bottom field in *Approach → Default → Primary*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: Its answer, below the shape
+   * - **API ID Path**: approach.default.primary.lead_bottom
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  lead_bottom: prismic.KeyTextField;
+
+  /**
+   * statements field in *Approach → Default → Primary*
+   *
+   * - **Field Type**: Group
+   * - **Placeholder**: *None*
+   * - **API ID Path**: approach.default.primary.statements[]
+   * - **Documentation**: https://prismic.io/docs/field#group
+   */
+  statements: prismic.GroupField<
+    Simplify<ApproachSliceDefaultPrimaryStatementsItem>
+  >;
+}
+
+/**
+ * Default variation for Approach Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: Default
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type ApproachSliceDefault = prismic.SharedSliceVariation<
+  "default",
+  Simplify<ApproachSliceDefaultPrimary>,
+  never
+>;
+
+/**
+ * Slice variation for *Approach*
+ */
+type ApproachSliceVariation = ApproachSliceDefault;
+
+/**
+ * Approach Shared Slice
+ *
+ * - **API ID**: `approach`
+ * - **Description**: Statements set over one tall image
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type ApproachSlice = prismic.SharedSlice<
+  "approach",
+  ApproachSliceVariation
 >;
 
 /**
@@ -1383,48 +1463,145 @@ export type ProjectContentSlice = prismic.SharedSlice<
 >;
 
 /**
- * Item in *Skills → Default → Primary → abilities*
+ * Item in *Record → Default → Primary → entries*
  */
-export interface SkillsSliceDefaultPrimaryAbilitiesItem {
+export interface RecordSliceDefaultPrimaryEntriesItem {
   /**
-   * name field in *Skills → Default → Primary → abilities*
+   * years field in *Record → Default → Primary → entries*
    *
    * - **Field Type**: Text
    * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.abilities[].name
+   * - **API ID Path**: record.default.primary.entries[].years
    * - **Documentation**: https://prismic.io/docs/field#key-text
    */
-  name: prismic.KeyTextField;
+  years: prismic.KeyTextField;
+
+  /**
+   * title field in *Record → Default → Primary → entries*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: *None*
+   * - **API ID Path**: record.default.primary.entries[].title
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  title: prismic.KeyTextField;
+
+  /**
+   * place field in *Record → Default → Primary → entries*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: *None*
+   * - **API ID Path**: record.default.primary.entries[].place
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  place: prismic.KeyTextField;
+
+  /**
+   * location field in *Record → Default → Primary → entries*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: *None*
+   * - **API ID Path**: record.default.primary.entries[].location
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  location: prismic.KeyTextField;
+
+  /**
+   * image field in *Record → Default → Primary → entries*
+   *
+   * - **Field Type**: Image
+   * - **Placeholder**: *None*
+   * - **API ID Path**: record.default.primary.entries[].image
+   * - **Documentation**: https://prismic.io/docs/field#image
+   */
+  image: prismic.ImageField<never>;
 }
 
 /**
- * Item in *Skills → Default → Primary → technologies*
+ * Primary content in *Record → Default → Primary*
  */
-export interface SkillsSliceDefaultPrimaryTechnologiesItem {
+export interface RecordSliceDefaultPrimary {
   /**
-   * name field in *Skills → Default → Primary → technologies*
+   * title field in *Record → Default → Primary*
    *
    * - **Field Type**: Text
-   * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.technologies[].name
+   * - **Placeholder**: Experience, Education, Awards…
+   * - **API ID Path**: record.default.primary.title
    * - **Documentation**: https://prismic.io/docs/field#key-text
    */
-  name: prismic.KeyTextField;
+  title: prismic.KeyTextField;
+
+  /**
+   * entries field in *Record → Default → Primary*
+   *
+   * - **Field Type**: Group
+   * - **Placeholder**: *None*
+   * - **API ID Path**: record.default.primary.entries[]
+   * - **Documentation**: https://prismic.io/docs/field#group
+   */
+  entries: prismic.GroupField<Simplify<RecordSliceDefaultPrimaryEntriesItem>>;
 }
 
 /**
- * Item in *Skills → Default → Primary → softwares*
+ * Default variation for Record Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: Default
+ * - **Documentation**: https://prismic.io/docs/slice
  */
-export interface SkillsSliceDefaultPrimarySoftwaresItem {
+export type RecordSliceDefault = prismic.SharedSliceVariation<
+  "default",
+  Simplify<RecordSliceDefaultPrimary>,
+  never
+>;
+
+/**
+ * Slice variation for *Record*
+ */
+type RecordSliceVariation = RecordSliceDefault;
+
+/**
+ * Record Shared Slice
+ *
+ * - **API ID**: `record`
+ * - **Description**: A named list of dated entries — experience, education, anything that reads as a record
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type RecordSlice = prismic.SharedSlice<"record", RecordSliceVariation>;
+
+/**
+ * Item in *Skills → Default → Primary → disciplines*
+ */
+export interface SkillsSliceDefaultPrimaryDisciplinesItem {
   /**
-   * name field in *Skills → Default → Primary → softwares*
+   * name field in *Skills → Default → Primary → disciplines*
    *
    * - **Field Type**: Text
-   * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.softwares[].name
+   * - **Placeholder**: Video Direction
+   * - **API ID Path**: skills.default.primary.disciplines[].name
    * - **Documentation**: https://prismic.io/docs/field#key-text
    */
   name: prismic.KeyTextField;
+
+  /**
+   * skills — what you can do, comma separated field in *Skills → Default → Primary → disciplines*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: Directing on set, Shot composition
+   * - **API ID Path**: skills.default.primary.disciplines[].skills
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  skills: prismic.KeyTextField;
+
+  /**
+   * tools — what you do it with, comma separated field in *Skills → Default → Primary → disciplines*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: Premiere Pro, DaVinci Resolve
+   * - **API ID Path**: skills.default.primary.disciplines[].tools
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  tools: prismic.KeyTextField;
 }
 
 /**
@@ -1432,49 +1609,15 @@ export interface SkillsSliceDefaultPrimarySoftwaresItem {
  */
 export interface SkillsSliceDefaultPrimary {
   /**
-   * image field in *Skills → Default → Primary*
-   *
-   * - **Field Type**: Image
-   * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.image
-   * - **Documentation**: https://prismic.io/docs/field#image
-   */
-  image: prismic.ImageField<never>;
-
-  /**
-   * abilities field in *Skills → Default → Primary*
+   * disciplines field in *Skills → Default → Primary*
    *
    * - **Field Type**: Group
    * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.abilities[]
+   * - **API ID Path**: skills.default.primary.disciplines[]
    * - **Documentation**: https://prismic.io/docs/field#group
    */
-  abilities: prismic.GroupField<
-    Simplify<SkillsSliceDefaultPrimaryAbilitiesItem>
-  >;
-
-  /**
-   * technologies field in *Skills → Default → Primary*
-   *
-   * - **Field Type**: Group
-   * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.technologies[]
-   * - **Documentation**: https://prismic.io/docs/field#group
-   */
-  technologies: prismic.GroupField<
-    Simplify<SkillsSliceDefaultPrimaryTechnologiesItem>
-  >;
-
-  /**
-   * softwares field in *Skills → Default → Primary*
-   *
-   * - **Field Type**: Group
-   * - **Placeholder**: *None*
-   * - **API ID Path**: skills.default.primary.softwares[]
-   * - **Documentation**: https://prismic.io/docs/field#group
-   */
-  softwares: prismic.GroupField<
-    Simplify<SkillsSliceDefaultPrimarySoftwaresItem>
+  disciplines: prismic.GroupField<
+    Simplify<SkillsSliceDefaultPrimaryDisciplinesItem>
   >;
 }
 
@@ -1623,13 +1766,17 @@ declare module "@prismicio/client" {
       AboutSliceVariation,
       AboutSliceDefault,
       AllPhotosSlice,
-      AllPhotosSliceDefaultPrimary,
       AllPhotosSliceVariation,
       AllPhotosSliceDefault,
       AllProjectsSlice,
       AllProjectsSliceDefaultPrimary,
       AllProjectsSliceVariation,
       AllProjectsSliceDefault,
+      ApproachSlice,
+      ApproachSliceDefaultPrimaryStatementsItem,
+      ApproachSliceDefaultPrimary,
+      ApproachSliceVariation,
+      ApproachSliceDefault,
       BigImageSlice,
       BigImageSliceDefaultPrimary,
       BigImageSliceVariation,
@@ -1666,10 +1813,13 @@ declare module "@prismicio/client" {
       ProjectContentSliceVariation,
       ProjectContentSliceDefault,
       ProjectContentSliceVideoSlide,
+      RecordSlice,
+      RecordSliceDefaultPrimaryEntriesItem,
+      RecordSliceDefaultPrimary,
+      RecordSliceVariation,
+      RecordSliceDefault,
       SkillsSlice,
-      SkillsSliceDefaultPrimaryAbilitiesItem,
-      SkillsSliceDefaultPrimaryTechnologiesItem,
-      SkillsSliceDefaultPrimarySoftwaresItem,
+      SkillsSliceDefaultPrimaryDisciplinesItem,
       SkillsSliceDefaultPrimary,
       SkillsSliceVariation,
       SkillsSliceDefault,

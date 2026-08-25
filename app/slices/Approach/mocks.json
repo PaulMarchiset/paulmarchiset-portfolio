@@ -24,6 +24,16 @@
         },
         "thumbnails": {}
       },
+      "lead_top": {
+        "__TYPE__": "FieldContent",
+        "type": "Text",
+        "value": "Placeholder. A short line\nbroken where you want it"
+      },
+      "lead_bottom": {
+        "__TYPE__": "FieldContent",
+        "type": "Text",
+        "value": "Placeholder. Its answer,\nbelow the shape"
+      },
       "statements": [
         {
           "__TYPE__": "GroupItemContent",

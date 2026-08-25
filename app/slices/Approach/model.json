@@ -20,6 +20,20 @@
             "thumbnails": []
           }
         },
+        "lead_top": {
+          "type": "Text",
+          "config": {
+            "label": "lead top",
+            "placeholder": "Short line above the shape — one line break per line"
+          }
+        },
+        "lead_bottom": {
+          "type": "Text",
+          "config": {
+            "label": "lead bottom",
+            "placeholder": "Its answer, below the shape"
+          }
+        },
         "statements": {
           "type": "Group",
           "config": {

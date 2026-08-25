@@ -1,0 +1,90 @@
+[
+  {
+    "__TYPE__": "SharedSliceContent",
+    "variation": "default",
+    "primary": {
+      "title": {
+        "__TYPE__": "FieldContent",
+        "type": "Text",
+        "value": "Experience"
+      },
+      "entries": [
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "years",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "2024 - now"
+              }
+            ],
+            [
+              "title",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Placeholder role"
+              }
+            ],
+            [
+              "place",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Placeholder studio"
+              }
+            ],
+            [
+              "location",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Paris, France"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "years",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "2023"
+              }
+            ],
+            [
+              "title",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "An earlier placeholder role"
+              }
+            ],
+            [
+              "place",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Placeholder college"
+              }
+            ],
+            [
+              "location",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Montréal, Canada"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "items": []
+  }
+]
