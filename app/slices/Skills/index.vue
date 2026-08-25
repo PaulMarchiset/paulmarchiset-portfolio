@@ -1,71 +1,149 @@
-
 <script setup lang="ts">
 import type { Content } from '@prismicio/client'
+import { ref, computed } from 'vue'
+
+// One card per discipline, edited in Prismic.
+//
+// The card is built the way round the page needs it: what you can *do* takes the
+// body of the card, and what you do it *with* is a footnote at the bottom, set
+// small and dim. Naming the software first was what made this read as a desk job
+// — "Directing on set" is a competence, "Premiere Pro" is a licence.
+//
+// The tools still earn their place, because hovering one lights it up in every
+// card that uses it: Illustrator flares in four at once, and Figma turns out to
+// be the only thing bridging design and web. That is a relationship a list
+// cannot show, and it is why they are worth keeping at all.
+//
+// Both fields are comma-separated text rather than nested groups, because Prismic
+// groups cannot contain groups.
 
 const props = defineProps(
   getSliceComponentProps<Content.SkillsSlice>(['slice', 'index', 'slices', 'context'])
 )
+
+const split = (value?: string | null) =>
+  (value ?? '').split(',').map((part) => part.trim()).filter(Boolean)
+
+const disciplines = computed(() =>
+  ((props.slice.primary as {
+    disciplines?: { name?: string | null, skills?: string | null, tools?: string | null }[]
+  }).disciplines ?? [])
+    .map((entry) => ({
+      name: entry?.name?.trim() ?? '',
+      skills: split(entry?.skills),
+      tools: split(entry?.tools),
+    }))
+    .filter((entry) => entry.name)
+)
+
+const hoveredTool = ref<string | null>(null)
+
+// Empty while nothing is hovered, so the grid rests at an even weight rather than
+// sitting half dimmed by default.
+function toolState(tool: string): 'is-on' | 'is-off' | '' {
+  if (!hoveredTool.value) return ''
+  return hoveredTool.value === tool ? 'is-on' : 'is-off'
+}
+
+function cardState(tools: string[]): 'is-on' | 'is-off' | '' {
+  if (!hoveredTool.value) return ''
+  return tools.includes(hoveredTool.value) ? 'is-on' : 'is-off'
+}
 </script>
 
 <template>
-  <section class="px-4 sm:px-8 lg:px-24 py-16 sm:py-24 lg:py-32 text-black">
-    
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-12 sm:gap-y-16 lg:gap-x-12">
-      
-      <!-- Core Tech -->
-      <div class="lg:col-span-3">
-        <span class="text-[10px] tracking-[0.4em] uppercase opacity-40 block mb-6 sm:mb-10">01 / CORE TECH</span>
-        <ul class="flex flex-wrap gap-x-4 gap-y-2 sm:flex-col sm:gap-2">
-          <li v-for="tech in props.slice.primary.technologies" :key="tech.id" 
-              class="text-xs font-sans font-bold uppercase tracking-widest opacity-30">
-            {{ tech.name }}
-          </li>
-        </ul>
-      </div>
+  <section v-if="disciplines.length" class="py-24 lg:py-32 text-black">
+    <div class="px-8 lg:px-24 flex flex-col gap-8">
+      <h2 class="section-name font-sans">What I do</h2>
 
-      <div class="lg:col-span-6 lg:border-l border-black/5 lg:pl-16
-                  border-t pt-12 lg:border-t-0 lg:pt-0">
-        <span class="text-[10px] tracking-[0.4em] uppercase opacity-40 block mb-6 sm:mb-10">02 / SOFTWARES</span>
-        
-        <div class="flex flex-wrap gap-x-6 sm:gap-x-10 gap-y-1 sm:gap-y-2 mb-12 sm:mb-20">
-          <span v-for="software in props.slice.primary.softwares" :key="software.id" 
-                class="font-editorial text-3xl sm:text-4xl lg:text-6xl capitalize tracking-tighter leading-none">
-            {{ software.name }}
-          </span>
-        </div>
-        <div class="pt-8 sm:pt-12 border-t border-black/5">
-          <span class="text-[10px] tracking-[0.4em] uppercase opacity-40 block mb-6 sm:mb-8">03 / SOFTSKILLS</span>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-3 sm:gap-y-4 gap-x-8">
-            <div v-for="ability in props.slice.primary.abilities" :key="ability.id" class="flex items-center gap-3">
-              <div class="w-1 h-1 bg-black/20 flex-shrink-0"></div>
-              <span class="font-editorial text-lg sm:text-xl capitalize opacity-80">{{ ability.name }}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+        @mouseleave="hoveredTool = null"
+      >
+        <article
+          v-for="discipline in disciplines"
+          :key="discipline.name"
+          class="card flex flex-col gap-5 p-6 lg:p-8"
+          :class="cardState(discipline.tools)"
+        >
+          <h3 class="font-serif font-light text-2xl lg:text-[1.75rem] leading-tight">
+            {{ discipline.name }}
+          </h3>
 
-        <div class="lg:hidden mb-12">
-          <div v-if="props.slice.primary.image" 
-               class="aspect-[4/3] overflow-hidden relative border border-black/5">
-            <PixelImage
-              :field="props.slice.primary.image"
-              position="absolute" wrapper-class="inset-0"
-              class="w-full h-full object-cover transition-transform duration-1000 hover:scale-105"
-            />
-          </div>
-        </div>
-        
-      <div class="hidden lg:block lg:col-span-3">
-        <div v-if="props.slice.primary.image" 
-             class="aspect-[3/4] overflow-hidden relative grayscale transition-filter duration-1000 hover:grayscale-0  border border-black/5">
-          <PixelImage
-            :field="props.slice.primary.image"
-            position="absolute" wrapper-class="inset-0"
-            class="w-full h-full object-cover transition-transform duration-1000 hover:scale-105"
-          />
-        </div>
-      </div>
+          <ul v-if="discipline.skills.length" class="flex flex-col gap-1">
+            <li
+              v-for="skill in discipline.skills"
+              :key="skill"
+              class="font-sans font-light text-base"
+            >
+              {{ skill }}
+            </li>
+          </ul>
 
+          <!-- The tools, kept but demoted: one wrapped line at the foot of the
+               card, small and pale, under the thing they serve. -->
+          <p v-if="discipline.tools.length" class="tools mt-auto pt-2">
+            <span
+              v-for="(tool, i) in discipline.tools"
+              :key="tool"
+              class="tool"
+              :class="toolState(tool)"
+              @mouseenter="hoveredTool = tool"
+              @mouseleave="hoveredTool = null"
+            >{{ tool }}<span v-if="i < discipline.tools.length - 1" class="sep"> · </span></span>
+          </p>
+        </article>
+      </div>
     </div>
-</section>
+  </section>
 </template>
+
+<style scoped>
+/* Filled rather than outlined. The portfolio has no rules anywhere, but it does
+   have filled blocks — the category badges on a project card — so a tint keeps
+   the card in the vocabulary where a border would not. */
+.card {
+  background-color: rgba(0, 0, 0, 0.035);
+  min-height: 14rem;
+  transition: background-color 0.3s cubic-bezier(0.83, 0, 0.29, 0.99),
+    opacity 0.3s cubic-bezier(0.83, 0, 0.29, 0.99);
+}
+
+.card.is-on {
+  background-color: rgba(0, 0, 0, 0.07);
+}
+
+.card.is-off {
+  opacity: 0.45;
+}
+
+.tools {
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.tool {
+  opacity: 0.45;
+  cursor: default;
+  transition: opacity 0.25s cubic-bezier(0.83, 0, 0.29, 0.99);
+}
+
+.tool.is-on {
+  opacity: 1;
+}
+
+.tool.is-off {
+  opacity: 0.18;
+}
+
+.sep {
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .tool {
+    transition: none;
+  }
+}
+</style>

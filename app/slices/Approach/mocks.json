@@ -1,0 +1,58 @@
+[
+  {
+    "__TYPE__": "SharedSliceContent",
+    "variation": "default",
+    "primary": {
+      "image": {
+        "__TYPE__": "ImageContent",
+        "url": "https://images.unsplash.com/photo-1471958680802-1345a694ba6d",
+        "origin": {
+          "id": "main",
+          "url": "https://images.unsplash.com/photo-1471958680802-1345a694ba6d",
+          "width": 1600,
+          "height": 2400
+        },
+        "width": 1600,
+        "height": 2400,
+        "edit": {
+          "zoom": 1,
+          "crop": {
+            "x": 0,
+            "y": 0
+          },
+          "background": "transparent"
+        },
+        "thumbnails": {}
+      },
+      "statements": [
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "text",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Placeholder. A constraint, a decision, and what it cost — the quality you want read should be inferable, never stated."
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "text",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Placeholder. Same rule, a different project."
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "items": []
+  }
+]

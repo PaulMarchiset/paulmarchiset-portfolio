@@ -1,86 +1,320 @@
 [
-	{
-		"__TYPE__": "SharedSliceContent",
-		"variation": "default",
-		"primary": {
-			"technologies": {
-				"__TYPE__": "GroupContentType",
-				"value": [
-					{
-						"__TYPE__": "GroupItemContent",
-						"value": [
-							[
-								"name",
-								{
-									"__TYPE__": "FieldContent",
-									"value": "longer",
-									"type": "Text"
-								}
-							]
-						]
-					}
-				]
-			},
-			"softwares": {
-				"__TYPE__": "GroupContentType",
-				"value": [
-					{
-						"__TYPE__": "GroupItemContent",
-						"value": [
-							[
-								"name",
-								{
-									"__TYPE__": "FieldContent",
-									"value": "finish",
-									"type": "Text"
-								}
-							]
-						]
-					}
-				]
-			},
-			"abilities": {
-				"__TYPE__": "GroupContentType",
-				"value": [
-					{
-						"__TYPE__": "GroupItemContent",
-						"value": [
-							[
-								"name",
-								{
-									"__TYPE__": "FieldContent",
-									"value": "evidence",
-									"type": "Text"
-								}
-							]
-						]
-					}
-				]
-			},
-			"image": {
-				"origin": {
-					"id": "main",
-					"url": "https://images.unsplash.com/photo-1504198070170-4ca53bb1c1fa",
-					"width": 2747,
-					"height": 4120
-				},
-				"url": "https://images.unsplash.com/photo-1504198070170-4ca53bb1c1fa",
-				"width": 2747,
-				"height": 4120,
-				"edit": {
-					"zoom": 1,
-					"crop": {
-						"x": 0,
-						"y": 0
-					},
-					"background": "transparent"
-				},
-				"alt": "throat",
-				"credits": null,
-				"__TYPE__": "ImageContent",
-				"thumbnails": {}
-			}
-		},
-		"items": []
-	}
+  {
+    "__TYPE__": "SharedSliceContent",
+    "variation": "default",
+    "primary": {
+      "technologies": {
+        "__TYPE__": "GroupContentType",
+        "value": [
+          {
+            "__TYPE__": "GroupItemContent",
+            "value": [
+              [
+                "name",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "longer",
+                  "type": "Text"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "softwares": {
+        "__TYPE__": "GroupContentType",
+        "value": [
+          {
+            "__TYPE__": "GroupItemContent",
+            "value": [
+              [
+                "name",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "finish",
+                  "type": "Text"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "abilities": {
+        "__TYPE__": "GroupContentType",
+        "value": [
+          {
+            "__TYPE__": "GroupItemContent",
+            "value": [
+              [
+                "name",
+                {
+                  "__TYPE__": "FieldContent",
+                  "value": "evidence",
+                  "type": "Text"
+                }
+              ]
+            ]
+          }
+        ]
+      },
+      "image": {
+        "origin": {
+          "id": "main",
+          "url": "https://images.unsplash.com/photo-1504198070170-4ca53bb1c1fa",
+          "width": 2747,
+          "height": 4120
+        },
+        "url": "https://images.unsplash.com/photo-1504198070170-4ca53bb1c1fa",
+        "width": 2747,
+        "height": 4120,
+        "edit": {
+          "zoom": 1,
+          "crop": {
+            "x": 0,
+            "y": 0
+          },
+          "background": "transparent"
+        },
+        "alt": "throat",
+        "credits": null,
+        "__TYPE__": "ImageContent",
+        "thumbnails": {}
+      },
+      "disciplines": [
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Video Direction"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Directing on set, Shot composition, Live multi-camera"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Premiere Pro, DaVinci Resolve, After Effects"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Art Direction"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Layout systems, Image research, Visual identity"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Photoshop, Illustrator, Figma"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Editing"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Rhythm & pacing, Colour grading, Sound sync"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Premiere Pro, DaVinci Resolve"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Branding & Identity"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Logotype, Guidelines, Applications"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Illustrator, InDesign, Photoshop"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Print Design"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Typesetting, Prepress, Paper & finishing"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "InDesign, Illustrator"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Web"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Responsive layout, Front-end integration, Performance"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Figma, Nuxt, TypeScript"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Typography"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Type design, Optical correction, Spacing & kerning"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "FontLab, Illustrator"
+              }
+            ]
+          ]
+        },
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "name",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "3D"
+              }
+            ],
+            [
+              "skills",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Modelling, Lighting, Rendering"
+              }
+            ],
+            [
+              "tools",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Blender"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "items": []
+  }
 ]

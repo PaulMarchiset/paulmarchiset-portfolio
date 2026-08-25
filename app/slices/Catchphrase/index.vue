@@ -8,6 +8,6 @@ const catchphrase = props.slice.primary.catchphrase || "This is kind of a projec
 
 <template>
   <div class="h-[50vh] lg:h-[75vh] flex items-center justify-center px-12 lg:px-20">
-    <h2 class="font-serif text-4xl lg:text-6xl">{{ catchphrase }}</h2>
+    <h2 class="font-serif text-4xl lg:text-6xl max-w-[40ch]">{{ catchphrase }}</h2>
   </div>
 </template>

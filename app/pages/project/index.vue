@@ -75,7 +75,13 @@ const allMainCategories = computed(() => {
   return Object.keys(mainCategoryCounts.value).sort()
 })
 
-const selectedMainCategory = ref<string | null>(null)
+// Addressable from a URL so other pages can point at a slice of the work —
+// "Video Direction" on the about page should land here already filtered. It
+// matches either taxonomy: the strip above uses the four broad categories, while
+// a link from elsewhere may name one of the finer ones.
+const route = useRoute()
+const initialCategory = typeof route.query.category === 'string' ? route.query.category : null
+const selectedMainCategory = ref<string | null>(initialCategory)
 
 const filteredProjects = computed(() => {
   if (!selectedMainCategory.value) return projects.value
@@ -83,6 +89,9 @@ const filteredProjects = computed(() => {
   return projects.value.filter((project) =>
     project.data.main_categories?.some(
       (cat) => cat?.main_category?.trim() === selectedMainCategory.value
+    )
+    || project.data.categories?.some(
+      (cat: { category?: string | null }) => cat?.category?.trim() === selectedMainCategory.value
     )
   )
 })

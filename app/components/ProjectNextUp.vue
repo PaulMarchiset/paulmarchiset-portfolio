@@ -38,6 +38,16 @@ const heroParams = {
   w: 900,
 }
 
+// Extra scroll ahead of the seam. The block travelling from the bottom of the
+// screen to the top is one viewport height on its own, which fills the bar
+// faster than it reads; starting the count this much earlier stretches it
+// without touching where it ends.
+//
+// Only the beginning can move. The end has to stay at "top top" — that is the
+// one position where the block and the destination show the same thing, and
+// the whole seam depends on it.
+const LEAD_IN = 800
+
 const { $ScrollTrigger } = useNuxtApp()
 const lenis = useLenisInstance()
 const skipCurtain = useCurtainSkip()
@@ -81,7 +91,7 @@ onMounted(() => {
 
   trigger = $ScrollTrigger.create({
     trigger: root.value,
-    start: 'top bottom',
+    start: `top bottom+=${LEAD_IN}`,
     end: 'top top',
     scrub: true,
     invalidateOnRefresh: true,

@@ -176,6 +176,9 @@ definePageMeta({
 
     <section class="flex flex-col gap-32 pt-32">
       <SliceZone :components="components" :slices="about?.data.slices ?? []" />
+
+      <AboutSayHello />
     </section>
   </section> 
 </template>
+

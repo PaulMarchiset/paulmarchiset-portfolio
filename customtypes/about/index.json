@@ -69,6 +69,15 @@
             },
             "catchphrase": {
               "type": "SharedSlice"
+            },
+            "education": {
+              "type": "SharedSlice"
+            },
+            "experience": {
+              "type": "SharedSlice"
+            },
+            "approach": {
+              "type": "SharedSlice"
             }
           }
         }

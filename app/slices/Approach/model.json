@@ -1,0 +1,43 @@
+{
+  "id": "approach",
+  "type": "SharedSlice",
+  "name": "Approach",
+  "description": "Statements set over one tall image",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Default",
+      "imageUrl": "",
+      "primary": {
+        "image": {
+          "type": "Image",
+          "config": {
+            "label": "image",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "statements": {
+          "type": "Group",
+          "config": {
+            "label": "statements",
+            "repeat": true,
+            "fields": {
+              "text": {
+                "type": "Text",
+                "config": {
+                  "label": "text",
+                  "placeholder": "Show the quality through something concrete — never name it"
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

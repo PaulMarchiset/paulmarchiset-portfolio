@@ -58,7 +58,7 @@ if (legacyAlbum) {
 // Deliberate, repeating-but-not-regular placements. Seven albums, seven offsets,
 // so no two neighbours sit in the same place and the page never settles into a
 // column.
-const OFFSETS = ['6%', '46%', '18%', '54%', '10%', '38%', '26%']
+const OFFSETS = ['6%', '46%', '18%', '65%', '10%', '42%', '22%']
 
 const coverParams = {
   auto: ['format', 'compress'] as ('format' | 'compress')[],
@@ -150,7 +150,7 @@ definePageMeta({
   <section class="bg-(--main-white) text-black">
     <SliceZone v-if="heroSlice" :components="components" :slices="[heroSlice]" />
 
-    <section ref="root" class="albums mt-24 lg:mt-48">
+    <section ref="root" class="albums mt-24 lg:mt-48 flex flex-col gap-[35vh]">
       <NuxtLink
         v-for="(entry, index) in entries"
         :key="entry.album.slug"
@@ -184,10 +184,6 @@ definePageMeta({
 </template>
 
 <style scoped>
-.album {
-  padding-bottom: 20vw;
-}
-
 /* Large enough that the photograph has something to overlap, and set on its own
    line so the interlock reads as deliberate rather than as a collision. */
 .album-name {

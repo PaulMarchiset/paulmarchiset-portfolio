@@ -1,0 +1,72 @@
+[
+  {
+    "__TYPE__": "SharedSliceContent",
+    "variation": "default",
+    "primary": {
+      "entries": [
+        {
+          "__TYPE__": "GroupItemContent",
+          "value": [
+            [
+              "years",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "2024"
+              }
+            ],
+            [
+              "title",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Graphic design internship"
+              }
+            ],
+            [
+              "place",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "To be filled in"
+              }
+            ],
+            [
+              "location",
+              {
+                "__TYPE__": "FieldContent",
+                "type": "Text",
+                "value": "Noisy-le-Grand, France"
+              }
+            ],
+            [
+              "image",
+              {
+                "__TYPE__": "ImageContent",
+                "url": "https://images.unsplash.com/photo-1471958680802-1345a694ba6d",
+                "origin": {
+                  "id": "main",
+                  "url": "https://images.unsplash.com/photo-1471958680802-1345a694ba6d",
+                  "width": 900,
+                  "height": 600
+                },
+                "width": 900,
+                "height": 600,
+                "edit": {
+                  "zoom": 1,
+                  "crop": {
+                    "x": 0,
+                    "y": 0
+                  },
+                  "background": "transparent"
+                },
+                "thumbnails": {}
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    "items": []
+  }
+]

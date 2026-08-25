@@ -67,6 +67,36 @@
               }
             }
           }
+        },
+        "disciplines": {
+          "type": "Group",
+          "config": {
+            "label": "disciplines",
+            "repeat": true,
+            "fields": {
+              "name": {
+                "type": "Text",
+                "config": {
+                  "label": "name",
+                  "placeholder": "Video Direction"
+                }
+              },
+              "skills": {
+                "type": "Text",
+                "config": {
+                  "label": "skills — what you can do, comma separated",
+                  "placeholder": "Directing on set, Shot composition"
+                }
+              },
+              "tools": {
+                "type": "Text",
+                "config": {
+                  "label": "tools — what you do it with, comma separated",
+                  "placeholder": "Premiere Pro, DaVinci Resolve"
+                }
+              }
+            }
+          }
         }
       },
       "items": {}
