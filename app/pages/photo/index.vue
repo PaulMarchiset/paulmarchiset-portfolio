@@ -58,7 +58,7 @@ if (legacyAlbum) {
 // Deliberate, repeating-but-not-regular placements. Seven albums, seven offsets,
 // so no two neighbours sit in the same place and the page never settles into a
 // column.
-const OFFSETS = ['6%', '46%', '18%', '65%', '10%', '42%', '22%']
+const OFFSETS = ['6%', '46%', '18%', '55%', '10%', '42%', '22%']
 
 const coverParams = {
   auto: ['format', 'compress'] as ('format' | 'compress')[],

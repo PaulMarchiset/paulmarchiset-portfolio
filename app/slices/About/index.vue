@@ -30,7 +30,7 @@ const testimonial = props.slice.primary.testimonial;
       <p class="font-medium text-xl lg:text-2xl" style="white-space: pre-wrap;">{{ about }}</p>
 
       <blockquote v-if="testimonial" class="flex flex-col gap-4">
-        <h2 class="section-name font-sans">In my words</h2>
+        <!-- <h2 class="section-name font-sans">In my words</h2> -->
         <p class="font-medium text-xl lg:text-2xl" style="white-space: pre-wrap;">{{ testimonial }}</p>
       </blockquote>
     </div>

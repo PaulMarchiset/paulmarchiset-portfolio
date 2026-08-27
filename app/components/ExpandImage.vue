@@ -46,7 +46,7 @@ onMounted(() => {
         trigger: el.value,
         // Grow as it enters, reaching full width once centred, then hold.
         start: "top 70%",
-        end: "center 70%",
+        end: "center 20%",
         scrub: true,
       },
     }

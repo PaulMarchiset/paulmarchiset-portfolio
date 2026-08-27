@@ -345,6 +345,7 @@ function build(closed: { width: string, height: string }) {
   display: flex;
   flex-direction: column;
   pointer-events: none;
+  margin-top: 16vh;
 }
 
 .approach__statement + .approach__statement {
