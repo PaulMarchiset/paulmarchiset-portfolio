@@ -14,7 +14,9 @@ const props = defineProps(
 </script>
 
 <template>
-    <ExpandImage class="w-full">
-      <PixelImage :field="props.slice.primary.image" wrapper-class="w-full" class="block w-full" />
-    </ExpandImage>
+    <ZoomMedia :image="props.slice.primary.image">
+      <ExpandImage class="w-full">
+        <PixelImage :field="props.slice.primary.image" wrapper-class="w-full" class="block w-full" />
+      </ExpandImage>
+    </ZoomMedia>
 </template>

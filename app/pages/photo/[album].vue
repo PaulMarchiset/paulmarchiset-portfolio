@@ -102,14 +102,23 @@ definePageMeta({
           alignSelf: PLACEMENTS[i % PLACEMENTS.length],
         }"
       >
-        <PixelImage
-          :field="item.photo"
-          :imgix-params="photoParams"
+        <!-- An album is a series, so the viewer opens on one photograph and walks
+             the rest of them: same group, document order. -->
+        <ZoomMedia
+          :image="item.photo"
           :ratio="item.ratio"
-          :eager="i === 0"
-          wrapper-class="w-full"
-          class="w-full h-full object-cover"
-        />
+          :caption="[item.name, item.date].filter(Boolean).join(', ')"
+          group="album"
+        >
+          <PixelImage
+            :field="item.photo"
+            :imgix-params="photoParams"
+            :ratio="item.ratio"
+            :eager="i === 0"
+            wrapper-class="w-full"
+            class="w-full h-full object-cover"
+          />
+        </ZoomMedia>
         <figcaption
           v-if="item.name || item.date"
           class="pt-3 font-sans font-light text-sm opacity-65 capitalize"

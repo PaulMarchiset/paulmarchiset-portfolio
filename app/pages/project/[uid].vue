@@ -158,10 +158,12 @@ definePageMeta({
           </ul>
         </div>
       </div>
-      <ParallaxImage v-if="page?.data.image_main" class="w-full">
-        <PixelImage :field="page?.data.image_main" eager wrapper-class="w-full h-full"
-          class="block w-full h-full object-cover object-center" />
-      </ParallaxImage>
+      <ZoomMedia v-if="page?.data.image_main" :image="page?.data.image_main">
+        <ParallaxImage class="w-full">
+          <PixelImage :field="page?.data.image_main" eager wrapper-class="w-full h-full"
+            class="block w-full h-full object-cover object-center" />
+        </ParallaxImage>
+      </ZoomMedia>
     </header>
     <div class="flex flex-col gap-32 py-32">
       <SliceZone :slices="page?.data.slices ?? []" :components="components" class="flex flex-col gap-32 " />

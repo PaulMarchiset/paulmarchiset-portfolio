@@ -97,6 +97,9 @@ onMounted(() => {
     </div>
 
     <PageCurtain />
+    <!-- Mounted here, outside #main, because #main's own transform would make it
+         the containing block for anything `fixed` declared inside it. -->
+    <MediaZoom />
   </VueLenis>
 </template>
 

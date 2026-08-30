@@ -16,13 +16,21 @@ const props = defineProps(
 
 <template>
   <div class="flex flex-col lg:grid grid-cols-2 gap-4 px-4" v-if="props.slice.variation === 'default'">
-    <PixelImage :field="props.slice.primary.image_vertical" wrapper-class="w-full col-start-1 rounded overflow-hidden" class="block w-full" />
-    <PixelImage :field="props.slice.primary.image_horizontal"
-      position="sticky" wrapper-class="col-start-2 top-32 aspect-video rounded overflow-hidden" class="w-full h-full object-cover" />
+    <ZoomMedia :image="props.slice.primary.image_vertical">
+      <PixelImage :field="props.slice.primary.image_vertical" wrapper-class="w-full col-start-1 rounded overflow-hidden" class="block w-full" />
+    </ZoomMedia>
+    <ZoomMedia :image="props.slice.primary.image_horizontal">
+      <PixelImage :field="props.slice.primary.image_horizontal"
+        position="sticky" wrapper-class="col-start-2 top-32 aspect-video rounded overflow-hidden" class="w-full h-full object-cover" />
+    </ZoomMedia>
   </div>
   <div class="flex flex-col lg:grid grid-cols-2 gap-4 px-4" v-if="props.slice.variation === 'videoSlide'">
-    <PixelImage :field="props.slice.primary.image_vertical" wrapper-class="w-full col-start-1 rounded overflow-hidden" class="block w-full" />
-    <video class="col-start-2 sticky top-32 aspect-video object-cover rounded" :src="props.slice.primary.video.url"
-      autoplay muted loop playsinline></video>
+    <ZoomMedia :image="props.slice.primary.image_vertical">
+      <PixelImage :field="props.slice.primary.image_vertical" wrapper-class="w-full col-start-1 rounded overflow-hidden" class="block w-full" />
+    </ZoomMedia>
+    <ZoomMedia :video="props.slice.primary.video?.url">
+      <video class="col-start-2 sticky top-32 aspect-video object-cover rounded" :src="props.slice.primary.video.url"
+        autoplay muted loop playsinline></video>
+    </ZoomMedia>
   </div>
 </template>

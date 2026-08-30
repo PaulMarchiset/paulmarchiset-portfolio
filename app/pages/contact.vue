@@ -44,11 +44,15 @@ useHead({
           "@context": "https://schema.org",
           "@type": "ContactPage",
           url: canonicalUrl,
+          // Same @id as the home page's Person, so this is read as more said
+          // about one entity rather than as a second, thinner person of the same
+          // name. The profiles stay declared in one place, on the home page.
           mainEntity: {
             "@type": "Person",
+            "@id": `${siteUrl}/#person`,
             name: "Paul Marchiset",
             email: page.value?.data.mail,
-            url: siteUrl,
+            url: `${siteUrl}/`,
           },
         })
       ),

@@ -29,6 +29,10 @@ export default defineNuxtConfig({
         { name: "author", content: "Paul Marchiset" },
         { name: "robots", content: "index, follow" },
         { property: "og:site_name", content: "Paul Marchiset" },
+        // Third of the three names Google weighs for the label above a search
+        // result, after the home page's WebSite markup and og:site_name. They
+        // have to say the same thing or it falls back to the bare domain.
+        { name: "application-name", content: "Paul Marchiset" },
         { property: "og:locale", content: "en_US" },
       ],
       link: [{ rel: "icon", type: "image/svg+xml", href: "/logo.svg" }, 
