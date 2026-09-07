@@ -1,0 +1,54 @@
+{
+  "id": "specs",
+  "type": "SharedSlice",
+  "name": "Specs",
+  "description": "The life of a shipped thing: its release history pulled live from GitHub, its status, and the ways out to download it or read the source",
+  "variations": [
+    {
+      "id": "default",
+      "name": "Default",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Default",
+      "imageUrl": "",
+      "primary": {
+        "repository": {
+          "type": "Text",
+          "config": {
+            "label": "repository — public GitHub repo as owner/name; releases are read from it",
+            "placeholder": "PaulMarchiset/ffkit"
+          }
+        },
+        "status": {
+          "type": "Select",
+          "config": {
+            "label": "status",
+            "placeholder": "",
+            "options": ["In development", "Released", "Archived"]
+          }
+        },
+        "links": {
+          "type": "Group",
+          "config": {
+            "label": "links — download, live site, source…",
+            "repeat": true,
+            "fields": {
+              "link": {
+                "type": "Link",
+                "config": {
+                  "label": "link",
+                  "placeholder": "",
+                  "select": null,
+                  "allowTargetBlank": true,
+                  "allowText": true,
+                  "repeat": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "items": {}
+    }
+  ]
+}

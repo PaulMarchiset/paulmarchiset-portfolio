@@ -1,0 +1,40 @@
+[
+  {
+    "__TYPE__": "SharedSliceContent",
+    "variation": "default",
+    "primary": {
+      "repository": { "__TYPE__": "FieldContent", "value": "PaulMarchiset/ffkit", "type": "Text" },
+      "status": { "__TYPE__": "FieldContent", "value": "Released", "type": "Select" },
+      "links": {
+        "__TYPE__": "GroupContentType",
+        "value": [
+          {
+            "__TYPE__": "GroupItemContent",
+            "value": [
+              [
+                "link",
+                {
+                  "__TYPE__": "LinkContent",
+                  "value": { "__TYPE__": "ExternalLink", "url": "https://ffkit.paulmarchiset.me", "text": "Download FFkit" }
+                }
+              ]
+            ]
+          },
+          {
+            "__TYPE__": "GroupItemContent",
+            "value": [
+              [
+                "link",
+                {
+                  "__TYPE__": "LinkContent",
+                  "value": { "__TYPE__": "ExternalLink", "url": "https://github.com/PaulMarchiset/ffkit", "text": "Source on GitHub" }
+                }
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "items": []
+  }
+]

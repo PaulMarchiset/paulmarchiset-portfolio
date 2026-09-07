@@ -18,5 +18,6 @@ export const components = defineSliceZoneComponents({
   project_content: defineAsyncComponent(() => import("./ImageSlide/index.vue")),
   record: defineAsyncComponent(() => import("./Record/index.vue")),
   skills: defineAsyncComponent(() => import("./Skills/index.vue")),
+  specs: defineAsyncComponent(() => import("./Specs/index.vue")),
   works: defineAsyncComponent(() => import("./Works/index.vue")),
 });

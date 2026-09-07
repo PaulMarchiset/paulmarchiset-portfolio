@@ -128,8 +128,13 @@ const ratioOf = (item: ZoomItem): number => {
   return r.height ? r.width / r.height : 1
 }
 
-// The box the media opens to: the largest one of its own proportions that fits,
-// with room left for the caption so a photograph and its line never collide.
+// The box the media opens to: the largest one of its own proportions that fits.
+//
+// What is centred is the picture, not the picture plus its caption. Centring the
+// pair puts the photograph half a caption above the middle of the screen, which
+// on a phone — where a portrait picture already reaches nearly the full height —
+// reads as the picture sitting too high with its line stranded at the bottom.
+// So the frame is centred on its own and the caption hangs in the margin below.
 const targetRect = (item: ZoomItem): Frame => {
   const narrow = window.innerWidth < 768
   const padX = narrow ? 16 : 56
@@ -139,7 +144,11 @@ const targetRect = (item: ZoomItem): Frame => {
   const chrome = item.video ? 60 : item.caption ? 44 : 0
 
   const availableW = Math.max(80, window.innerWidth - padX * 2)
-  const availableH = Math.max(80, window.innerHeight - padY * 2 - chrome)
+  // The chrome is paid for twice: a centred box leaves the same gap above it as
+  // below, so the room the caption needs under the picture has to be matched by
+  // room over it that nothing uses. That is also what stops a tall photograph
+  // from growing until its caption is pushed off the bottom of a phone.
+  const availableH = Math.max(80, window.innerHeight - padY * 2 - chrome * 2)
 
   const ratio = ratioOf(item)
   const width = Math.min(availableW, availableH * ratio)
@@ -147,7 +156,7 @@ const targetRect = (item: ZoomItem): Frame => {
 
   return {
     left: (window.innerWidth - width) / 2,
-    top: (window.innerHeight - height - chrome) / 2,
+    top: (window.innerHeight - height) / 2,
     width,
     height,
   }

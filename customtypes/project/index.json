@@ -37,7 +37,12 @@
               "config": {
                 "label": "main category",
                 "placeholder": "",
-                "options": ["Design", "Web", "Video", "Misc."]
+                "options": [
+                  "Design",
+                  "Web",
+                  "Video",
+                  "Tools"
+                ]
               }
             }
           }
@@ -58,12 +63,13 @@
                   "Art Direction",
                   "Branding & Identity",
                   "Typography",
-                  "Web Design",
-                  "Print Design",
+                  "UX/UI Design",
                   "Product Design",
-                  "Web Development",
+                  "Print Design",
+                  "Development",
                   "Video Direction",
                   "Editing",
+                  "Sound Design",
                   "Experimental"
                 ]
               }
@@ -130,6 +136,9 @@
               "type": "SharedSlice"
             },
             "project_content": {
+              "type": "SharedSlice"
+            },
+            "specs": {
               "type": "SharedSlice"
             }
           }

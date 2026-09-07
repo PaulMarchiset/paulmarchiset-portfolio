@@ -477,7 +477,7 @@ export interface ProjectDocumentDataMainCategoriesItem {
    * - **API ID Path**: project.main_categories[].main_category
    * - **Documentation**: https://prismic.io/docs/field#select
    */
-  main_category: prismic.SelectField<"Design" | "Web" | "Video" | "Misc.">;
+  main_category: prismic.SelectField<"Design" | "Web" | "Video" | "Tools">;
 }
 
 /**
@@ -496,12 +496,13 @@ export interface ProjectDocumentDataCategoriesItem {
     | "Art Direction"
     | "Branding & Identity"
     | "Typography"
-    | "Web Design"
-    | "Print Design"
+    | "UX/UI Design"
     | "Product Design"
-    | "Web Development"
+    | "Print Design"
+    | "Development"
     | "Video Direction"
     | "Editing"
+    | "Sound Design"
     | "Experimental"
   >;
 }
@@ -525,7 +526,8 @@ type ProjectDocumentDataSlicesSlice =
   | AboutSlice
   | BigImageSlice
   | CatchphraseSlice
-  | ProjectContentSlice;
+  | ProjectContentSlice
+  | SpecsSlice;
 
 /**
  * Content for Project documents
@@ -1649,6 +1651,83 @@ type SkillsSliceVariation = SkillsSliceDefault;
 export type SkillsSlice = prismic.SharedSlice<"skills", SkillsSliceVariation>;
 
 /**
+ * Item in *Specs → Default → Primary → links*
+ */
+export interface SpecsSliceDefaultPrimaryLinksItem {
+  /**
+   * link field in *Specs → Default → Primary → links*
+   *
+   * - **Field Type**: Link
+   * - **Placeholder**: *None*
+   * - **API ID Path**: specs.default.primary.links[].link
+   * - **Documentation**: https://prismic.io/docs/field#link-content-relationship
+   */
+  link: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+}
+
+/**
+ * Primary content in *Specs → Default → Primary*
+ */
+export interface SpecsSliceDefaultPrimary {
+  /**
+   * repository field in *Specs → Default → Primary*
+   *
+   * - **Field Type**: Text
+   * - **Placeholder**: PaulMarchiset/ffkit
+   * - **API ID Path**: specs.default.primary.repository
+   * - **Documentation**: https://prismic.io/docs/field#key-text
+   */
+  repository: prismic.KeyTextField;
+
+  /**
+   * status field in *Specs → Default → Primary*
+   *
+   * - **Field Type**: Select
+   * - **Placeholder**: *None*
+   * - **API ID Path**: specs.default.primary.status
+   * - **Documentation**: https://prismic.io/docs/field#select
+   */
+  status: prismic.SelectField<"In development" | "Released" | "Archived">;
+
+  /**
+   * links field in *Specs → Default → Primary*
+   *
+   * - **Field Type**: Group
+   * - **Placeholder**: *None*
+   * - **API ID Path**: specs.default.primary.links[]
+   * - **Documentation**: https://prismic.io/docs/field#group
+   */
+  links: prismic.GroupField<Simplify<SpecsSliceDefaultPrimaryLinksItem>>;
+}
+
+/**
+ * Default variation for Specs Slice
+ *
+ * - **API ID**: `default`
+ * - **Description**: Default
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type SpecsSliceDefault = prismic.SharedSliceVariation<
+  "default",
+  Simplify<SpecsSliceDefaultPrimary>,
+  never
+>;
+
+/**
+ * Slice variation for *Specs*
+ */
+type SpecsSliceVariation = SpecsSliceDefault;
+
+/**
+ * Specs Shared Slice
+ *
+ * - **API ID**: `specs`
+ * - **Description**: The life of a shipped thing: its release history pulled live from GitHub, its status, and the ways out to download it or read the source
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type SpecsSlice = prismic.SharedSlice<"specs", SpecsSliceVariation>;
+
+/**
  * Item in *Works → Default → Primary → Works*
  */
 export interface WorksSliceDefaultPrimaryWorksItem {
@@ -1823,6 +1902,11 @@ declare module "@prismicio/client" {
       SkillsSliceDefaultPrimary,
       SkillsSliceVariation,
       SkillsSliceDefault,
+      SpecsSlice,
+      SpecsSliceDefaultPrimaryLinksItem,
+      SpecsSliceDefaultPrimary,
+      SpecsSliceVariation,
+      SpecsSliceDefault,
       WorksSlice,
       WorksSliceDefaultPrimaryWorksItem,
       WorksSliceDefaultPrimary,

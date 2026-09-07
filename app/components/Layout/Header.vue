@@ -9,6 +9,15 @@ import { onMounted, watch } from 'vue';
 const menuStore = useMenuStore()
 const route = useRoute()
 
+// The header is the one fixed thing the viewer has to share a corner with: its
+// burger sits at the top right, which is exactly where the viewer's close button
+// goes. Rather than move one of them out of the other's way — a corner is where
+// both belong — the header steps aside for as long as something is open full
+// screen. `visibility` rather than `pointer-events`, because the links inside
+// re-enable their own pointer events and visibility is the one the subtree
+// cannot opt out of.
+const zoomOpen = useMediaZoom().isOpen
+
 // On a real navigation the menu closes in app.vue's page:finish hook once the
 // new page has loaded. Clicking the logo while already on "/" fires no
 // navigation, so close it here in that case.
@@ -124,7 +133,10 @@ watch(() => menuStore.isOpen, (newVal) => {
 </script>
 
 <template>
-  <header class="fixed top-8 flex items-center justify-center z-50 w-full mix-blend-difference pointer-events-none">
+  <header
+    class="site-header fixed top-8 flex items-center justify-center z-50 w-full mix-blend-difference pointer-events-none"
+    :class="{ 'is-zoomed': zoomOpen }"
+  >
     <nav class="flex items-center justify-between font-sans text-xl md:gap-[10vw] w-[95%] pointer-events-none">
       <div class="flex items-center gap-12">
         <NuxtLink to="/" aria-label="Go to homepage" class="flex gap-2 items-center icon-logo pointer-events-auto" @click="handleLogoClick">
@@ -158,6 +170,39 @@ watch(() => menuStore.isOpen, (newVal) => {
 </template>
 
 <style>
+/* Out for the whole time the viewer is up, and back once the frame has finished
+   travelling home — the viewer only drops its open state at the end of the close,
+   so the header returns to a page that is already still. The fade matches the
+   viewer's own ground; `visibility` waits for it rather than cutting the header
+   out mid-fade. */
+.site-header {
+  transition:
+    opacity 320ms cubic-bezier(0.83, 0, 0.29, 0.99),
+    visibility 0s;
+}
+
+.site-header.is-zoomed {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 320ms cubic-bezier(0.83, 0, 0.29, 0.99),
+    visibility 0s linear 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition:
+      opacity 160ms cubic-bezier(0.83, 0, 0.29, 0.99),
+      visibility 0s;
+  }
+
+  .site-header.is-zoomed {
+    transition:
+      opacity 160ms cubic-bezier(0.83, 0, 0.29, 0.99),
+      visibility 0s linear 160ms;
+  }
+}
+
 .nav-link {
   height: 1.5rem;
   overflow: hidden;
