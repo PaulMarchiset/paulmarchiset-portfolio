@@ -5,6 +5,7 @@ import { defineSliceZoneComponents } from "@prismicio/vue";
 
 export const components = defineSliceZoneComponents({
   about: defineAsyncComponent(() => import("./About/index.vue")),
+  album: defineAsyncComponent(() => import("./Album/index.vue")),
   all_photos: defineAsyncComponent(() => import("./AllPhotos/index.vue")),
   all_projects: defineAsyncComponent(() => import("./AllProjects/index.vue")),
   approach: defineAsyncComponent(() => import("./Approach/index.vue")),
@@ -14,7 +15,6 @@ export const components = defineSliceZoneComponents({
   hero: defineAsyncComponent(() => import("./Hero/index.vue")),
   name: defineAsyncComponent(() => import("./Name/index.vue")),
   next_project: defineAsyncComponent(() => import("./NextProject/index.vue")),
-  photo: defineAsyncComponent(() => import("./Photo/index.vue")),
   project_content: defineAsyncComponent(() => import("./ImageSlide/index.vue")),
   record: defineAsyncComponent(() => import("./Record/index.vue")),
   skills: defineAsyncComponent(() => import("./Skills/index.vue")),

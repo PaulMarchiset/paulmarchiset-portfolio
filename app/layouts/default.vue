@@ -20,6 +20,13 @@ const theme = computed(() => {
 const lenisRef = ref();
 const lenisInstance = useLenisInstance();
 
+// Declared once, not inline in the template. VueLenis watches `options` and
+// destroys and rebuilds Lenis whenever it gets a new object — and an inline
+// literal is a new object on every render of this layout, which happens on every
+// route change. Each rebuild dropped the scroll's momentum mid-gesture and forced
+// a full ScrollTrigger refresh.
+const lenisOptions = { autoRaf: true };
+
 // Publish the Lenis instance app-wide and connect it to ScrollTrigger. Without
 // this link, ScrollTrigger listens for native scroll events that Lenis never
 // emits, so scroll-driven reveals never fire (and scrollTo never updates them).
@@ -71,9 +78,22 @@ onMounted(() => {
   // visible as a jump. It now happens in app.vue's transition onBeforeEnter,
   // once the old page is gone and the new one is about to appear.
 
-  const observer = new ResizeObserver(() => {
-    lenisRef.value?.lenis?.resize();
-    $ScrollTrigger.refresh();
+  // A refresh reverts and re-measures every ScrollTrigger on the page, so it is
+  // only worth paying for when the document has really changed height. The
+  // observer also fires for sub-pixel rounding while scrolling (6980 → 6979px,
+  // measured), and each of those refreshes landed mid-scroll as a stutter. The
+  // debounce folds a burst of real changes — several images settling — into one.
+  let lastHeight = 0;
+  let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  const observer = new ResizeObserver(([entry]) => {
+    const height = entry?.contentRect.height ?? 0;
+    if (Math.abs(height - lastHeight) < 2) return;
+    lastHeight = height;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => {
+      lenisRef.value?.lenis?.resize();
+      $ScrollTrigger.refresh();
+    }, 150);
   });
 
   const mainContent = document.getElementById("main-content");
@@ -85,7 +105,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <VueLenis root ref="lenisRef" :options="{ autoRaf: true }">
+  <VueLenis root ref="lenisRef" :options="lenisOptions">
     <LayoutHeader />
     <LayoutMenu />
 

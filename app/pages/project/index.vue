@@ -13,7 +13,21 @@ const { data: page } = await useAsyncData('projects', () =>
 const siteUrl = 'https://paulmarchiset.me'
 const canonicalUrl = `${siteUrl}/project`
 const metaTitle = 'Works - Paul Marchiset'
-const metaDescription = 'Selected works and projects by Paul Marchiset, graphic designer and videographer.'
+const metaDescription = 'Selected work by Paul Marchiset, creative engineer: films, live direction, graphic design, typography and tools.'
+
+// In the order set in Prismic (see useProjectOrder); filtering by category below
+// keeps it.
+const sortProjects = await useProjectOrder()
+const projects = ref(sortProjects(page.value ?? []))
+
+// This page has no Prismic document of its own, so a shared link previews with
+// the cover of the first project in the order.
+const metaImage = computed(() => {
+  const cover = projects.value.find((p) => p.data.image_main?.url)?.data.image_main
+  return cover?.url
+    ? `${cover.url.split('?')[0]}?auto=format,compress&fit=crop&w=1200&h=630`
+    : undefined
+})
 
 useSeoMeta({
   title: metaTitle,
@@ -22,8 +36,10 @@ useSeoMeta({
   ogDescription: metaDescription,
   ogUrl: canonicalUrl,
   ogType: 'website',
+  ogImage: metaImage,
   twitterTitle: metaTitle,
   twitterDescription: metaDescription,
+  twitterImage: metaImage,
   twitterCard: 'summary_large_image',
 })
 
@@ -43,8 +59,6 @@ useHead({
     },
   ],
 })
-
-const projects = ref(page.value ?? [])
 
 const cardImageParams = {
   auto: ["format", "compress"] as ("format" | "compress")[],
@@ -148,7 +162,7 @@ definePageMeta({
 <template>
   <section class="py-32 bg-(--main-black) text-white">
     <div class="px-4 flex justify-between">
-      <h2 class="font-sans text-3xl w-fit font-light">Works</h2>
+      <h1 class="font-sans text-3xl w-fit font-light">Works</h1>
       <div
         class="group hidden lg:flex flex-wrap items-center gap-x-1 lg:gap-x-2 text-white font-light text-3xl relative">
 

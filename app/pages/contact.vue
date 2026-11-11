@@ -16,7 +16,7 @@ const metaTitle = computed(
 );
 const metaDescription = computed(
   () => page.value?.data.meta_description
-    || "Get in touch with Paul Marchiset, graphic designer and videographer."
+    || "Get in touch with Paul Marchiset, creative engineer."
 );
 const metaImage = computed(() => page.value?.data.meta_image?.url || undefined);
 
@@ -126,6 +126,9 @@ definePageMeta({
 
 <template>
   <main class="flex justify-end md:justify-between items-center bg-(--main-white) min-h-screen px-4 lg:px-20">
+    <!-- The page's subject for search engines and screen readers; the design
+         itself carries no visible title. -->
+    <h1 class="sr-only">Contact Paul Marchiset</h1>
     <div class="hidden md:flex flex-col">
       <p ref="skillText" class="text-3xl font-sans font-light w-max"></p>
     </div>
@@ -149,7 +152,7 @@ definePageMeta({
         <p @click="copyEmail" class="text-right font-sans font-medium text-xl lg:text-3xl hover-animation cursor-pointer">{{ page?.data.mail }}</p>
       </div>
       
-      <h3 class="text-right text-balance font-sans font-light text-base lg:text-3xl">{{ page?.data.catchphrase }}</h3>
+      <p class="text-right text-balance font-sans font-light text-base lg:text-3xl">{{ page?.data.catchphrase }}</p>
     </div>
   </main>
 </template>

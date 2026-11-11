@@ -342,9 +342,32 @@ type HomepageDocumentDataSlicesSlice =
   | NameSlice;
 
 /**
+ * Item in *Homepage → Project order*
+ */
+export interface HomepageDocumentDataProjectOrderItem {
+  /**
+   * project field in *Homepage → Project order*
+   *
+   * - **Field Type**: Content Relationship
+   * - **API ID Path**: homepage.project_order[].project
+   * - **Documentation**: https://prismic.io/docs/fields/content-relationship
+   */
+  project: prismic.ContentRelationshipField<"project">;
+}
+
+/**
  * Content for Homepage documents
  */
 interface HomepageDocumentData {
+  /**
+   * Project order field in *Homepage*
+   *
+   * - **Field Type**: Group
+   * - **API ID Path**: homepage.project_order[]
+   * - **Tab**: Project order
+   */
+  project_order: prismic.GroupField<Simplify<HomepageDocumentDataProjectOrderItem>>;
+
   /**
    * Slice Zone field in *Homepage*
    *
@@ -404,7 +427,7 @@ export type HomepageDocument<Lang extends string = string> =
     Lang
   >;
 
-type PhotoDocumentDataSlicesSlice = HeroSlice | PhotoSlice;
+type PhotoDocumentDataSlicesSlice = AlbumSlice | HeroSlice;
 
 /**
  * Content for Photo documents
@@ -608,18 +631,6 @@ interface ProjectDocumentData {
   >;
 
   /**
-   * favorite field in *Project*
-   *
-   * - **Field Type**: Boolean
-   * - **Placeholder**: *None*
-   * - **Default Value**: false
-   * - **API ID Path**: project.favorite
-   * - **Tab**: Main
-   * - **Documentation**: https://prismic.io/docs/field#boolean
-   */
-  favorite: prismic.BooleanField;
-
-  /**
    * collaborators field in *Project*
    *
    * - **Field Type**: Group
@@ -752,6 +763,95 @@ type AboutSliceVariation = AboutSliceDefault;
 export type AboutSlice = prismic.SharedSlice<"about", AboutSliceVariation>;
 
 /**
+ * Item in *Album → Default → Primary → Photos*
+ */
+export interface AlbumSliceDefaultPrimaryPhotosItem {
+  /**
+   * photo field in *Album → Default → Primary → Photos*
+   *
+   * - **Field Type**: Image
+   * - **API ID Path**: album.default.primary.photos[].photo
+   */
+  photo: prismic.ImageField<never>;
+
+  /**
+   * name field in *Album → Default → Primary → Photos*
+   *
+   * - **Field Type**: Text
+   * - **API ID Path**: album.default.primary.photos[].name
+   */
+  name: prismic.KeyTextField;
+
+  /**
+   * date field in *Album → Default → Primary → Photos*
+   *
+   * - **Field Type**: Text
+   * - **API ID Path**: album.default.primary.photos[].date
+   */
+  date: prismic.KeyTextField;
+}
+
+/**
+ * Primary content in *Album → Default → Primary*
+ */
+export interface AlbumSliceDefaultPrimary {
+  /**
+   * Album name field in *Album → Default → Primary*
+   *
+   * - **Field Type**: Text
+   * - **API ID Path**: album.default.primary.name
+   */
+  name: prismic.KeyTextField;
+
+  /**
+   * Photos field in *Album → Default → Primary*
+   *
+   * - **Field Type**: Group
+   * - **API ID Path**: album.default.primary.photos[]
+   */
+  photos: prismic.GroupField<Simplify<AlbumSliceDefaultPrimaryPhotosItem>>;
+}
+
+/**
+ * Default variation for Album Slice
+ *
+ * - **API ID**: `default`
+ */
+export type AlbumSliceDefault = prismic.SharedSliceVariation<
+  "default",
+  Simplify<AlbumSliceDefaultPrimary>,
+  never
+>;
+
+/**
+ * Slice variation for *Album*
+ */
+type AlbumSliceVariation = AlbumSliceDefault;
+
+/**
+ * Album Shared Slice
+ *
+ * - **API ID**: `album`
+ * - **Description**: One photo album: its name and its photos, in order.
+ */
+export type AlbumSlice = prismic.SharedSlice<"album", AlbumSliceVariation>;
+
+/**
+ * Primary content in *AllPhotos → Default → Primary*
+ */
+export interface AllPhotosSliceDefaultPrimary {
+  /**
+   * Cover image (defaults to the first photo of the gallery) field in *AllPhotos → Default → Primary*
+   *
+   * - **Field Type**: Image
+   * - **Placeholder**: *None*
+   * - **API ID Path**: all_photos.default.primary.image
+   * - **Documentation**: https://prismic.io/docs/field#image
+   */
+  image: prismic.ImageField<never>;
+}
+
+/**
  * Default variation for AllPhotos Slice
  *
  * - **API ID**: `default`
@@ -760,7 +860,7 @@ export type AboutSlice = prismic.SharedSlice<"about", AboutSliceVariation>;
  */
 export type AllPhotosSliceDefault = prismic.SharedSliceVariation<
   "default",
-  Record<string, never>,
+  Simplify<AllPhotosSliceDefaultPrimary>,
   never
 >;
 
@@ -957,9 +1057,37 @@ export type BigImageSliceDefault = prismic.SharedSliceVariation<
 >;
 
 /**
+ * Primary content in *BigImage → Video → Primary*
+ */
+export interface BigImageSliceVideoPrimary {
+  /**
+   * video field in *BigImage → Video → Primary*
+   *
+   * - **Field Type**: Link
+   * - **Placeholder**: *None*
+   * - **API ID Path**: big_image.video.primary.video
+   * - **Documentation**: https://prismic.io/docs/field#link-content-relationship
+   */
+  video: prismic.LinkField<string, string, unknown, prismic.FieldState, never>;
+}
+
+/**
+ * Video variation for BigImage Slice
+ *
+ * - **API ID**: `video`
+ * - **Description**: Full-width video
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type BigImageSliceVideo = prismic.SharedSliceVariation<
+  "video",
+  Simplify<BigImageSliceVideoPrimary>,
+  never
+>;
+
+/**
  * Slice variation for *BigImage*
  */
-type BigImageSliceVariation = BigImageSliceDefault;
+type BigImageSliceVariation = BigImageSliceDefault | BigImageSliceVideo;
 
 /**
  * BigImage Shared Slice
@@ -1274,102 +1402,6 @@ export type NextProjectSlice = prismic.SharedSlice<
 >;
 
 /**
- * Item in *Photo → Default → Primary → onePhoto*
- */
-export interface PhotoSliceDefaultPrimaryOnephotoItem {
-  /**
-   * name field in *Photo → Default → Primary → onePhoto*
-   *
-   * - **Field Type**: Text
-   * - **Placeholder**: *None*
-   * - **API ID Path**: photo.default.primary.onephoto[].name
-   * - **Documentation**: https://prismic.io/docs/field#key-text
-   */
-  name: prismic.KeyTextField;
-
-  /**
-   * date field in *Photo → Default → Primary → onePhoto*
-   *
-   * - **Field Type**: Text
-   * - **Placeholder**: *None*
-   * - **API ID Path**: photo.default.primary.onephoto[].date
-   * - **Documentation**: https://prismic.io/docs/field#key-text
-   */
-  date: prismic.KeyTextField;
-
-  /**
-   * photo field in *Photo → Default → Primary → onePhoto*
-   *
-   * - **Field Type**: Image
-   * - **Placeholder**: *None*
-   * - **API ID Path**: photo.default.primary.onephoto[].photo
-   * - **Documentation**: https://prismic.io/docs/field#image
-   */
-  photo: prismic.ImageField<never>;
-
-  /**
-   * album field in *Photo → Default → Primary → onePhoto*
-   *
-   * - **Field Type**: Select
-   * - **Placeholder**: *None*
-   * - **API ID Path**: photo.default.primary.onephoto[].album
-   * - **Documentation**: https://prismic.io/docs/field#select
-   */
-  album: prismic.SelectField<
-    | "Lights night"
-    | "Espace muséal"
-    | "Summer thoughts"
-    | "Jump!"
-    | "Canada"
-    | "Subway"
-    | "Impression"
-    | "Birds"
-  >;
-}
-
-/**
- * Primary content in *Photo → Default → Primary*
- */
-export interface PhotoSliceDefaultPrimary {
-  /**
-   * onePhoto field in *Photo → Default → Primary*
-   *
-   * - **Field Type**: Group
-   * - **Placeholder**: *None*
-   * - **API ID Path**: photo.default.primary.onephoto[]
-   * - **Documentation**: https://prismic.io/docs/field#group
-   */
-  onephoto: prismic.GroupField<Simplify<PhotoSliceDefaultPrimaryOnephotoItem>>;
-}
-
-/**
- * Default variation for Photo Slice
- *
- * - **API ID**: `default`
- * - **Description**: Default
- * - **Documentation**: https://prismic.io/docs/slice
- */
-export type PhotoSliceDefault = prismic.SharedSliceVariation<
-  "default",
-  Simplify<PhotoSliceDefaultPrimary>,
-  never
->;
-
-/**
- * Slice variation for *Photo*
- */
-type PhotoSliceVariation = PhotoSliceDefault;
-
-/**
- * Photo Shared Slice
- *
- * - **API ID**: `photo`
- * - **Description**: Photo
- * - **Documentation**: https://prismic.io/docs/slice
- */
-export type PhotoSlice = prismic.SharedSlice<"photo", PhotoSliceVariation>;
-
-/**
  * Primary content in *ImageSlide → Default → Primary*
  */
 export interface ProjectContentSliceDefaultPrimary {
@@ -1446,11 +1478,72 @@ export type ProjectContentSliceVideoSlide = prismic.SharedSliceVariation<
 >;
 
 /**
+ * Primary content in *ImageSlide → VerticalVideo → Primary*
+ */
+export interface ProjectContentSliceVerticalVideoPrimary {
+  /**
+   * Video_vertical field in *ImageSlide → VerticalVideo → Primary*
+   *
+   * - **Field Type**: Link
+   * - **Placeholder**: *None*
+   * - **API ID Path**: project_content.verticalVideo.primary.video_vertical
+   * - **Documentation**: https://prismic.io/docs/field#link-content-relationship
+   */
+  video_vertical: prismic.LinkField<
+    string,
+    string,
+    unknown,
+    prismic.FieldState,
+    never
+  >;
+
+  /**
+   * Image_horizontal field in *ImageSlide → VerticalVideo → Primary*
+   *
+   * - **Field Type**: Image
+   * - **Placeholder**: *None*
+   * - **API ID Path**: project_content.verticalVideo.primary.image_horizontal
+   * - **Documentation**: https://prismic.io/docs/field#image
+   */
+  image_horizontal: prismic.ImageField<never>;
+
+  /**
+   * Video_horizontal (replaces the image when set) field in *ImageSlide → VerticalVideo → Primary*
+   *
+   * - **Field Type**: Link
+   * - **Placeholder**: *None*
+   * - **API ID Path**: project_content.verticalVideo.primary.video_horizontal
+   * - **Documentation**: https://prismic.io/docs/field#link-content-relationship
+   */
+  video_horizontal: prismic.LinkField<
+    string,
+    string,
+    unknown,
+    prismic.FieldState,
+    never
+  >;
+}
+
+/**
+ * VerticalVideo variation for ImageSlide Slice
+ *
+ * - **API ID**: `verticalVideo`
+ * - **Description**: Vertical video on the left, image or video on the right
+ * - **Documentation**: https://prismic.io/docs/slice
+ */
+export type ProjectContentSliceVerticalVideo = prismic.SharedSliceVariation<
+  "verticalVideo",
+  Simplify<ProjectContentSliceVerticalVideoPrimary>,
+  never
+>;
+
+/**
  * Slice variation for *ImageSlide*
  */
 type ProjectContentSliceVariation =
   | ProjectContentSliceDefault
-  | ProjectContentSliceVideoSlide;
+  | ProjectContentSliceVideoSlide
+  | ProjectContentSliceVerticalVideo;
 
 /**
  * ImageSlide Shared Slice
@@ -1829,6 +1922,7 @@ declare module "@prismicio/client" {
       FooterDocumentDataSlicesSlice,
       HomepageDocument,
       HomepageDocumentData,
+      HomepageDocumentDataProjectOrderItem,
       HomepageDocumentDataSlicesSlice,
       PhotoDocument,
       PhotoDocumentData,
@@ -1844,7 +1938,13 @@ declare module "@prismicio/client" {
       AboutSliceDefaultPrimary,
       AboutSliceVariation,
       AboutSliceDefault,
+      AlbumSlice,
+      AlbumSliceDefaultPrimaryPhotosItem,
+      AlbumSliceDefaultPrimary,
+      AlbumSliceVariation,
+      AlbumSliceDefault,
       AllPhotosSlice,
+      AllPhotosSliceDefaultPrimary,
       AllPhotosSliceVariation,
       AllPhotosSliceDefault,
       AllProjectsSlice,
@@ -1860,6 +1960,8 @@ declare module "@prismicio/client" {
       BigImageSliceDefaultPrimary,
       BigImageSliceVariation,
       BigImageSliceDefault,
+      BigImageSliceVideoPrimary,
+      BigImageSliceVideo,
       CatchphraseSlice,
       CatchphraseSliceDefaultPrimary,
       CatchphraseSliceVariation,
@@ -1881,17 +1983,14 @@ declare module "@prismicio/client" {
       NextProjectSliceDefaultPrimary,
       NextProjectSliceVariation,
       NextProjectSliceDefault,
-      PhotoSlice,
-      PhotoSliceDefaultPrimaryOnephotoItem,
-      PhotoSliceDefaultPrimary,
-      PhotoSliceVariation,
-      PhotoSliceDefault,
       ProjectContentSlice,
       ProjectContentSliceDefaultPrimary,
       ProjectContentSliceVideoSlidePrimary,
       ProjectContentSliceVariation,
       ProjectContentSliceDefault,
       ProjectContentSliceVideoSlide,
+      ProjectContentSliceVerticalVideoPrimary,
+      ProjectContentSliceVerticalVideo,
       RecordSlice,
       RecordSliceDefaultPrimaryEntriesItem,
       RecordSliceDefaultPrimary,

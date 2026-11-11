@@ -1,3 +1,21 @@
+<script lang="ts">
+// Shared by every PixelImage on the page, so it lives outside `setup`.
+//
+// Frames that come on screen together — a grid scrolling in — would otherwise
+// run their steps on the very same ticks, and those paints pile up into one long
+// frame. Each ramp starts a little after the one before it, so their steps
+// interleave instead of stacking.
+const STAGGER_MS = 60
+let nextRampAt = 0
+
+function takeRampSlot(): number {
+  const now = performance.now()
+  const at = Math.max(now, nextRampAt)
+  nextRampAt = at + STAGGER_MS
+  return at - now
+}
+</script>
+
 <script setup lang="ts">
 import { ref, computed, useAttrs, onMounted, onBeforeUnmount, nextTick } from "vue"
 import { asImageSrc, isFilled } from "@prismicio/client"
@@ -13,11 +31,13 @@ import type { ImageFieldImage } from "@prismicio/client"
 //     LQIP reads as an image that hasn't loaded; a pixelated one reads as a
 //     choice.
 //
-//  2. Once the real image HAS loaded, a temporary canvas plays a resolution ramp
+//  2. Once the frame is on screen, a temporary canvas plays a resolution ramp
 //     over it — 8, 16, 32, 48, 96, 128 blocks across, 100ms apart — then removes
-//     itself. This costs nothing in bandwidth: every frame is drawn from the
-//     already-decoded image, downscaled to a 128px buffer. It is a reveal, not a
-//     placeholder.
+//     itself. The steps up to the thumbnail's width are drawn from the thumbnail
+//     itself, already loaded. The ramp then holds there until the real image has
+//     fully loaded, and only then plays its last steps, from a 128px copy. The
+//     real image stays hidden until the ramp ends, so it is never seen sharp
+//     before being pixelated. It is a reveal, not a placeholder.
 //
 // The ramp resamples the image rather than reading its pixels, so the <img>
 // needs no `crossorigin` attribute — which matters beyond tidiness: requesting
@@ -89,105 +109,143 @@ const dimensions = computed(() => {
 const root = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
 const ramping = ref(false)
+// While true the real image is hidden and the thumbnail (then the canvas) shows
+// in its place. Only ever set on the client, and only when a ramp will run.
+const held = ref(false)
 
 const STEPS = [8, 16, 32, 48, 96, 128]
 const STEP_MS = 100
-// The ramp never works above this width. Every frame is a full repaint, so the
-// buffer stays small enough that a gallery of these is still free.
-const BUFFER_W = 128
+
+// The last steps draw from a small copy of the image, never from the <img>.
+//
+// Drawing the <img> into a canvas makes the browser decode the full-size file
+// synchronously on the main thread — `decoding="async"` and `decode()` do not
+// change that for a canvas, both measured: 50–120ms per image, and most of what
+// was left of the freezes while scrolling. The ramp never shows more than 128
+// blocks across, so a 128px copy holds every pixel it needs and decodes in a
+// fraction of a millisecond. Same params as the real image, for the same reason
+// as the thumbnail.
+const rampSrc = computed(() =>
+  hasImage.value
+    ? asImageSrc(props.field as never, {
+        ...props.imgixParams,
+        w: STEPS[STEPS.length - 1],
+        auto: ["format", "compress"],
+      })
+    : null
+)
 
 let cancelled = false
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-async function startRamp(img: HTMLImageElement) {
+const loadImage = (src: string) => {
+  const img = new Image()
+  img.src = src
+  // Settles once the file is loaded and decoded. Tiny files, so this is cheap.
+  return img.decode().then(() => img)
+}
+
+// Resolves once the real image has fully loaded.
+let markLoaded: () => void = () => {}
+const imageLoaded = new Promise<void>((resolve) => (markLoaded = resolve))
+
+function release() {
+  ramping.value = false
+  held.value = false
+}
+
+async function runRamp() {
   if (cancelled || ramping.value) return
-  if (!img.naturalWidth) return
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  await wait(takeRampSlot())
+  if (cancelled) return
+
+  const thumb = root.value?.querySelector<HTMLImageElement>("img.pixel-image_thumb")
+  const thumbReady = await thumb?.decode().then(() => true, () => false)
+  if (!thumb || !thumbReady || cancelled) return release()
 
   ramping.value = true
   await nextTick()
   const el = canvas.value
-  if (!el || cancelled) {
-    ramping.value = false
-    return
-  }
+  const ctx = el?.getContext("2d")
+  if (!el || !ctx || cancelled) return release()
 
-  let w = img.naturalWidth
-  let h = img.naturalHeight
-  if (w > BUFFER_W) {
-    h = Math.max(1, Math.round(BUFFER_W * (h / w)))
-    w = BUFFER_W
-  }
-
-  el.width = w
-  el.height = h
-  const ctx = el.getContext("2d")
-  if (!ctx) {
-    ramping.value = false
-    return
-  }
-
-  // Pixelate by resampling, not by painting blocks. The original walks every
-  // block and issues a fillRect per sample, which at the last two steps means a
-  // block size of one pixel — roughly 10,000 fillRect calls per step, per image.
-  // Ten images on a page turn that into a visible stall.
-  //
-  // Drawing the image small and blowing it straight back up with smoothing off
-  // gives the identical hard-block result in two drawImage calls. It also needs
-  // no pixel readback at all, so the canvas can never be tainted.
-  const paint = (resolution: number) => {
-    const rw = Math.max(1, Math.round(resolution))
-    const rh = Math.max(1, Math.round(resolution * (h / w)))
+  // Pixelate by letting CSS do the enlarging. Each step sizes the canvas to the
+  // step's resolution and draws the source into it once; the canvas is already
+  // stretched over the frame with `image-rendering: pixelated`, so the browser
+  // blows those few pixels up into hard blocks for free. (Copying the canvas onto
+  // itself to enlarge it instead forces a GPU readback: 15–30ms per step.)
+  const ratio = thumb.naturalHeight / thumb.naturalWidth
+  const paint = (source: HTMLImageElement, resolution: number) => {
+    el.width = Math.max(1, Math.round(resolution))
+    el.height = Math.max(1, Math.round(resolution * ratio))
+    // Resizing a canvas resets its context, smoothing included.
     ctx.imageSmoothingEnabled = false
-    ctx.clearRect(0, 0, w, h)
-    ctx.drawImage(img, 0, 0, rw, rh)
-    ctx.drawImage(el, 0, 0, rw, rh, 0, 0, w, h)
-  }
-  for (let i = 0; i < STEPS.length; i++) {
-    if (cancelled || !canvas.value) return
-    paint(STEPS[i]!)
-    if (i < STEPS.length - 1) await wait(STEP_MS)
+    ctx.drawImage(source, 0, 0, el.width, el.height)
   }
 
-  ramping.value = false
+  // First half: as far as the thumbnail's own pixels go.
+  const early = STEPS.filter((s) => s <= thumb.naturalWidth)
+  const late = STEPS.filter((s) => s > thumb.naturalWidth)
+  for (const [i, step] of early.entries()) {
+    if (i > 0) await wait(STEP_MS)
+    if (cancelled) return
+    paint(thumb, step)
+  }
+
+  // Hold on the last of those until the real image is entirely there, then
+  // fetch the small copy for the finish.
+  await imageLoaded
+  const small = await (rampSrc.value ? loadImage(rampSrc.value).catch(() => null) : null)
+  if (cancelled) return
+
+  if (small) {
+    for (const step of late) {
+      await wait(STEP_MS)
+      if (cancelled) return
+      paint(small, step)
+    }
+    await wait(STEP_MS)
+  }
+
+  release()
 }
 
-// The ramp runs only once the frame is actually on screen.
+// The ramp starts only once the frame is actually on screen.
 //
-// It is six canvas repaints, and `loading="lazy"` is not a good enough proxy for
-// visibility: browsers start lazy images roughly a screen and a half early, and
-// a cached one fires its load before it is anywhere near the viewport. Running
-// them off screen spends main-thread time exactly while the page is still laying
-// out — and nobody sees the reveal anyway.
+// `loading="lazy"` is not a good enough proxy for visibility: browsers start lazy
+// images roughly a screen and a half early, and a cached one fires its load
+// before it is anywhere near the viewport. Running the ramp off screen spends
+// main-thread time exactly while the page is still laying out — and nobody sees
+// the reveal anyway.
 let observer: IntersectionObserver | null = null
-let loadedImg: HTMLImageElement | null = null
-let onScreen = false
 
-function rampWhenReady() {
-  if (!onScreen || !loadedImg) return
-  const img = loadedImg
-  loadedImg = null
-  startRamp(img)
+function onLoad() {
+  markLoaded()
 }
 
-function onLoad(event: Event) {
-  loadedImg = event.target as HTMLImageElement
-  rampWhenReady()
+// A broken image is not worth hiding behind a ramp that would wait for it forever.
+function onError() {
+  cancelled = true
+  release()
 }
 
 onMounted(() => {
-  // A cached image can finish loading before Vue attaches the listener, in which
-  // case `load` never fires and the ramp would silently never play.
-  const img = root.value?.querySelector<HTMLImageElement>("img.pixel-image_img")
-  if (img?.complete) loadedImg = img
-
   if (!root.value) return
+
+  // A cached image can finish loading before Vue attaches the listener, in which
+  // case `load` never fires and the ramp would hold forever.
+  const img = root.value.querySelector<HTMLImageElement>("img.pixel-image_img")
+  if (img?.complete && img.naturalWidth) markLoaded()
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  held.value = true
+
   observer = new IntersectionObserver((entries) => {
     if (!entries.some((entry) => entry.isIntersecting)) return
-    onScreen = true
     observer?.disconnect()
     observer = null
-    rampWhenReady()
+    runRamp()
   })
   observer.observe(root.value)
 })
@@ -199,7 +257,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <span v-if="hasImage" ref="root" class="pixel-image" :class="wrapperClass" :style="{ position, aspectRatio: ratio ? String(ratio) : undefined }">
+  <span v-if="hasImage" ref="root" class="pixel-image" :class="[wrapperClass, { 'is-held': held }]" :style="{ position, aspectRatio: ratio ? String(ratio) : undefined }">
     <img
       v-if="thumbSrc"
       :src="thumbSrc"
@@ -218,6 +276,7 @@ onBeforeUnmount(() => {
       :loading="eager ? 'eager' : 'lazy'"
       decoding="async"
       @load="onLoad"
+      @error="onError"
     />
     <canvas v-if="ramping" ref="canvas" class="pixel-image_canvas" aria-hidden="true" />
   </span>
@@ -253,5 +312,10 @@ onBeforeUnmount(() => {
 
 .pixel-image_canvas {
   z-index: 1;
+}
+
+/* Hidden, not removed: it keeps its box, and it keeps loading. */
+.is-held .pixel-image_img {
+  opacity: 0;
 }
 </style>

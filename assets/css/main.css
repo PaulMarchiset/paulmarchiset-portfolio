@@ -30,7 +30,7 @@
 @theme {
   --font-title: "Bahnschrift";
   --font-sans: "Neue Montreal";
-  --font-serif: "Editorial New";
+  --font-serif: "Editorial New", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
 
   --text-title: 12.5rem;
   --leading-title: 80%;

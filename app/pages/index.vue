@@ -15,7 +15,7 @@ const metaTitle = computed(
 )
 const metaDescription = computed(
   () => page.value?.data.meta_description
-    || 'Portfolio of Paul Marchiset, graphic designer and videographer.'
+    || 'Portfolio of Paul Marchiset, creative engineer working across art direction, film, typography and interactive tools.'
 )
 const metaImage = computed(() => page.value?.data.meta_image?.url || undefined)
 
@@ -66,7 +66,7 @@ useHead({
             '@id': `${siteUrl}/#person`,
             name: 'Paul Marchiset',
             url: `${siteUrl}/`,
-            jobTitle: 'Graphic Designer & Videographer',
+            jobTitle: 'Creative Engineer',
             // The profiles are what let Google tie this site to an entity it
             // already knows, rather than to a name it has only read here.
             sameAs: [

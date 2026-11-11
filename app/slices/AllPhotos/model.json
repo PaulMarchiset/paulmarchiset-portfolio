@@ -11,7 +11,16 @@
       "version": "initial",
       "description": "Default",
       "imageUrl": "",
-      "primary": {},
+      "primary": {
+        "image": {
+          "type": "Image",
+          "config": {
+            "label": "Cover image (defaults to the first photo of the gallery)",
+            "constraint": {},
+            "thumbnails": []
+          }
+        }
+      },
       "items": {}
     }
   ]

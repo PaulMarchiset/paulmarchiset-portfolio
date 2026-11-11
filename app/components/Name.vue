@@ -49,10 +49,13 @@ onMounted(() => {
 
 <template>
   <div class="w-full m-auto row-start-7 row-span-2 lg:row-span-3 col-start-2 col-span-3 lg:col-start-6 lg:row-start-4 flex flex-col justify-center relative text-white z-10">
-    <div class="w-fit text-7xl font-title uppercase font-stretch-condensed font-semibold leading-[88%]">
-      <h1 ref="paulRef" class="w-fit opacity-0">Paul</h1>
-      <h1 ref="marchisetRef" class="w-fit opacity-0">Marchiset</h1>
-    </div>
+    <!-- One h1 holding the full name, each word on its own line so they can
+         still be animated separately. -->
+    <h1 class="w-fit text-7xl font-title uppercase font-stretch-condensed font-semibold leading-[88%]">
+      <!-- The explicit space keeps the text reading "Paul Marchiset", not
+           "PaulMarchiset", once the template compiler strips the line break. -->
+      <span ref="paulRef" class="block w-fit opacity-0">Paul</span>{{ " " }}<span ref="marchisetRef" class="block w-fit opacity-0">Marchiset</span>
+    </h1>
     <h2 ref="taglineRef" class="font-sans font-light text-xl w-max md:w-fit opacity-0">
       Creative engineer student
     </h2>

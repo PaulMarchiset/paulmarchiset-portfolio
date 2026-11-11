@@ -27,11 +27,11 @@ const testimonial = props.slice.primary.testimonial;
     <div class="flex flex-col gap-12 lg:max-w-3xl">
       <!-- The bio opens the section, so it carries no title of its own: there is
            nothing here it could be confused with. -->
-      <p class="font-medium text-xl lg:text-2xl" style="white-space: pre-wrap;">{{ about }}</p>
+      <p class="font-medium text-xl lg:text-2xl text-pretty" style="white-space: pre-wrap;">{{ about }}</p>
 
       <blockquote v-if="testimonial" class="flex flex-col gap-4">
         <!-- <h2 class="section-name font-sans">In my words</h2> -->
-        <p class="font-medium text-xl lg:text-2xl" style="white-space: pre-wrap;">{{ testimonial }}</p>
+        <p class="font-medium text-xl lg:text-2xl text-pretty" style="white-space: pre-wrap;">{{ testimonial }}</p>
       </blockquote>
     </div>
 

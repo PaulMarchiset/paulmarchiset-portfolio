@@ -60,6 +60,47 @@
         }
       },
       "items": {}
+    },
+    {
+      "id": "verticalVideo",
+      "name": "VerticalVideo",
+      "docURL": "...",
+      "version": "initial",
+      "description": "Vertical video on the left, image or video on the right",
+      "imageUrl": "",
+      "primary": {
+        "video_vertical": {
+          "type": "Link",
+          "config": {
+            "label": "Video_vertical",
+            "placeholder": "",
+            "select": null,
+            "allowTargetBlank": false,
+            "allowText": false,
+            "repeat": false
+          }
+        },
+        "image_horizontal": {
+          "type": "Image",
+          "config": {
+            "label": "Image_horizontal",
+            "constraint": {},
+            "thumbnails": []
+          }
+        },
+        "video_horizontal": {
+          "type": "Link",
+          "config": {
+            "label": "Video_horizontal (replaces the image when set)",
+            "placeholder": "",
+            "select": null,
+            "allowTargetBlank": false,
+            "allowText": false,
+            "repeat": false
+          }
+        }
+      },
+      "items": {}
     }
   ]
 }

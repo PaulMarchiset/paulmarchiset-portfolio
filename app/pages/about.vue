@@ -18,7 +18,7 @@ const metaTitle = computed(
 )
 const metaDescription = computed(
   () => page.value?.data.meta_description
-    || 'About Paul Marchiset — graphic designer and videographer.'
+    || 'About Paul Marchiset, creative engineer working across art direction, film, typography and interactive tools.'
 )
 const metaImage = computed(() => page.value?.data.meta_image?.url || undefined)
 
@@ -52,9 +52,11 @@ useHead({
       innerHTML: computed(() => {
         const person: Record<string, unknown> = {
           '@type': 'Person',
+          // Same @id as the home page's Person, so both describe one entity.
+          '@id': `${siteUrl}/#person`,
           name: 'Paul Marchiset',
           url: siteUrl,
-          jobTitle: 'Graphic Designer & Videographer',
+          jobTitle: 'Creative Engineer',
         }
         if (aboutSlice.value?.about) person.description = aboutSlice.value.about
         if (aboutSlice.value?.testimonial) person.disambiguatingDescription = aboutSlice.value.testimonial

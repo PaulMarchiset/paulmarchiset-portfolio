@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { usePrismic } from '@prismicio/vue'
 import { useRoute } from 'vue-router'
-import { groupAlbums, plateWidth, type RawPhotoItem } from '~/utils/albums'
+import { albumJsonLd, albumsFromSlices, albumUrl, plateWidth } from '~/utils/albums'
 
 // One album, read one photograph at a time.
 //
@@ -19,12 +19,7 @@ const { data: page } = await useAsyncData('photo', () =>
   prismic.client.getSingle('photo')
 )
 
-const albums = computed(() => {
-  const slice = page.value?.data.slices?.find(
-    (s: { slice_type: string }) => s.slice_type === 'photo'
-  )
-  return groupAlbums((slice?.primary as { onephoto?: RawPhotoItem[] })?.onephoto)
-})
+const albums = computed(() => albumsFromSlices(page.value?.data.slices))
 
 const index = computed(() =>
   albums.value.findIndex((entry) => entry.slug === route.params.album)
@@ -35,8 +30,8 @@ if (!album.value) {
   throw createError({ statusCode: 404, statusMessage: 'Album not found', fatal: true })
 }
 
-// Albums are already ordered most-recent-first, so "next" walks the way the index
-// reads, and wraps rather than dead-ending on the last one.
+// Albums come in the order of their blocks in Prismic, so "next" walks the way
+// the index reads, and wraps rather than dead-ending on the last one.
 const nextAlbum = computed(() => albums.value[(index.value + 1) % albums.value.length])
 
 // left, right, centre — a cycle of three rather than an alternation, so the eye
@@ -49,8 +44,7 @@ const photoParams = {
   w: 1800,
 }
 
-const siteUrl = 'https://paulmarchiset.me'
-const canonicalUrl = computed(() => `${siteUrl}/photo/${album.value?.slug}`)
+const canonicalUrl = computed(() => (album.value ? albumUrl(album.value) : ''))
 const metaTitle = computed(() => `${album.value?.name} - Photographs - Paul Marchiset`)
 const metaDescription = computed(
   () =>
@@ -73,7 +67,17 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
-useHead({ link: [{ rel: 'canonical', href: canonicalUrl }] })
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: computed(() =>
+        album.value ? JSON.stringify(albumJsonLd(album.value, metaDescription.value)) : ''
+      ),
+    },
+  ],
+})
 
 definePageMeta({
   theme: 'light',

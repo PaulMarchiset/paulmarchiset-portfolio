@@ -96,15 +96,6 @@
           "repeat": false
         }
       },
-      "favorite": {
-        "type": "Boolean",
-        "config": {
-          "label": "favorite",
-          "placeholder_false": "false",
-          "placeholder_true": "true",
-          "default_value": false
-        }
-      },
       "collaborators": {
         "type": "Group",
         "config": {

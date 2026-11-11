@@ -113,6 +113,7 @@ useHead({
           image: metaImage.value,
           author: {
             '@type': 'Person',
+            '@id': `${siteUrl}/#person`,
             name: 'Paul Marchiset',
             url: siteUrl,
           },

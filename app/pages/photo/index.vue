@@ -3,7 +3,7 @@ import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
 import { usePrismic } from '@prismicio/vue'
 import { useRoute } from 'vue-router'
 import { components } from '~/slices'
-import { groupAlbums, slugifyAlbum, coverWidth, pickCover, type RawPhotoItem } from '~/utils/albums'
+import { albumsFromSlices, slugifyAlbum, coverWidth, pickCover, photoIndexJsonLd } from '~/utils/albums'
 
 // The photographs index.
 //
@@ -23,9 +23,6 @@ const { data: page } = await useAsyncData('photo', () =>
   prismic.client.getSingle('photo')
 )
 
-const photoSlice = computed(() =>
-  page.value?.data.slices?.find((s: { slice_type: string }) => s.slice_type === 'photo')
-)
 const heroSlice = computed(() =>
   page.value?.data.slices?.find((s: { slice_type: string }) => s.slice_type === 'hero')
 )
@@ -36,7 +33,7 @@ const heroSlice = computed(() =>
 const seed = useState('photo-cover-seed', () => Math.random())
 
 const albums = computed(() =>
-  groupAlbums((photoSlice.value?.primary as { onephoto?: RawPhotoItem[] })?.onephoto)
+  albumsFromSlices(page.value?.data.slices)
 )
 
 const entries = computed(() =>
@@ -137,7 +134,17 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
-useHead({ link: [{ rel: 'canonical', href: canonicalUrl }] })
+useHead({
+  link: [{ rel: 'canonical', href: canonicalUrl }],
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: computed(() =>
+        JSON.stringify(photoIndexJsonLd(albums.value, metaTitle.value, metaDescription.value))
+      ),
+    },
+  ],
+})
 
 // Photographs live on white, works live on black — so the curtain says which of
 // the two you are entering before you arrive.

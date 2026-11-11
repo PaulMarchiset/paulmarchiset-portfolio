@@ -22,12 +22,19 @@ const cardImageParams = {
   w: 1400,
 };
 
-// Only keep favorite projects
-const favoriteProjects = computed(() => {
-  return projects.value.filter(
-    (project) => project.data.favorite === true // adjust field name if needed
-  );
-});
+const sortProjects = await useProjectOrder();
+
+// The homepage shows the top of the order set in Prismic: whatever is first in
+// the "Project order" list is what gets featured.
+const FEATURED_COUNT = 4;
+const favoriteProjects = computed(() => sortProjects(projects.value).slice(0, FEATURED_COUNT));
+
+// Main categories as one line, shown under the name on hover.
+const categoriesOf = (project: (typeof projects.value)[number]) =>
+  (project.data.main_categories || [])
+    .map((c) => c?.main_category)
+    .filter(Boolean)
+    .join(" · ");
 
 onMounted(async () => {
   await nextTick();
@@ -77,12 +84,21 @@ onMounted(async () => {
             :field="project.data.image_main"
             :imgixParams="cardImageParams"
             wrapper-class="aspect-5/4 lg:aspect-3/2 max-h-[500px] w-full"
-            class="w-full h-full object-cover transition duration-300 ease-in-out group-hover:brightness-75"
+            class="w-full h-full object-cover"
           />
 
-          <p class="project-name-badge absolute top-5 left-5 px-4 py-2 bg-(--main-white) text-black text-sm font-light z-20">
-            {{ project.data.name }}
-          </p>
+          <!-- A light gradient from the bottom only, so the photo keeps its colours
+               and the title still reads over a bright image. -->
+          <div class="project-hover-shade pointer-events-none absolute inset-x-0 bottom-0 h-1/2 z-10 bg-linear-to-t from-black/70 to-transparent"></div>
+
+          <div class="project-hover-text pointer-events-none absolute inset-x-5 bottom-5 lg:inset-x-8 lg:bottom-8 z-20 flex flex-col gap-2 text-white">
+            <h3 class="font-sans font-medium text-3xl lg:text-5xl leading-none tracking-tight text-balance">
+              {{ project.data.name }}
+            </h3>
+            <p v-if="categoriesOf(project)" class="font-sans font-light text-sm lg:text-base opacity-80">
+              {{ categoriesOf(project) }}
+            </p>
+          </div>
         </div>
 
         <!-- Text content -->
@@ -103,28 +119,20 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.group button,
-.group span {
-  opacity: 1;
-  transition: opacity 0.2s ease;
-}
-
-.group:hover button:hover {
-  cursor: pointer;
-}
-
-.group:hover button:not(:hover),
-.group:hover span {
-  opacity: 0.3;
-}
-
 .nuxt-link-hover {
   transition:
     opacity 0.2s ease,
     transform 0.2s ease;
 }
 
-.project-name-badge {
+.project-hover-shade {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.project-hover-text {
+  /* Carries most of the legibility now that the shade is so light. */
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.35);
   opacity: 0;
   transform: translateY(20px);
   transition:
@@ -132,8 +140,12 @@ onMounted(async () => {
     transform 0.5s cubic-bezier(0.83, 0, 0.29, 0.99);
 }
 
-.group:hover .project-name-badge {
+.group:hover .project-hover-shade,
+.group:hover .project-hover-text {
   opacity: 1;
+}
+
+.group:hover .project-hover-text {
   transform: translateY(0);
 }
 </style>

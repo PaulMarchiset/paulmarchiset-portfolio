@@ -24,6 +24,27 @@
         }
       }
     },
+    "Project order": {
+      "project_order": {
+        "type": "Group",
+        "config": {
+          "label": "Project order — drag to reorder. The first 4 are featured on the homepage; the Works page shows them all in this order. Projects left out follow, newest first.",
+          "repeat": true,
+          "fields": {
+            "project": {
+              "type": "Link",
+              "config": {
+                "label": "project",
+                "select": "document",
+                "customtypes": [
+                  "project"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "SEO & Metadata": {
       "meta_title": {
         "config": {

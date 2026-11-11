@@ -1,6 +1,7 @@
 // import { repositoryName, apiEndpoint } from "./slicemachine.config.json"
 import tailwindcss from "@tailwindcss/vite"
 import { createClient } from "@prismicio/client"
+import { albumsFromSlices } from "./app/utils/albums"
 
 export default defineNuxtConfig({
   future: {
@@ -125,13 +126,18 @@ export default defineNuxtConfig({
 
   /** ✅ Sitemap + Dynamic Prismic Routes */
   sitemap: {
+    // Tooling routes: the Slice Machine simulator and the Prismic preview entry.
+    exclude: ["/slice-simulator", "/api/**"],
+
     urls: async () => {
       const client = createClient('paulmarchiset-portfolio',)
 
-      // Fetch all project pages
-      const projects = await client.getAllByType("project")
+      const [projects, photo] = await Promise.all([
+        client.getAllByType("project"),
+        client.getSingle("photo"),
+      ])
 
-      return projects.map((doc) => ({
+      const projectUrls = projects.map((doc) => ({
         loc: `/project/${doc.uid}`,
         lastmod: new Date(doc.last_publication_date).toISOString(),
         images: doc.data.meta_image?.url
@@ -142,6 +148,20 @@ export default defineNuxtConfig({
           ]
           : [],
       }))
+
+      // One page per album, listing its photographs so they can surface in
+      // image search.
+      const lastmod = new Date(photo.last_publication_date).toISOString()
+      const albumUrls = albumsFromSlices(photo.data.slices).map((album) => ({
+        // Left raw: the sitemap module percent-encodes it (北海道の静寂 included).
+        loc: `/photo/${album.slug}`,
+        lastmod,
+        images: album.photos
+          .filter((p) => p.photo.url)
+          .map((p) => ({ loc: p.photo.url!, title: p.name || album.name })),
+      }))
+
+      return [...projectUrls, ...albumUrls]
     },
   },
 

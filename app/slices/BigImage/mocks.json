@@ -27,5 +27,20 @@
 			}
 		},
 		"items": []
+	},
+	{
+		"__TYPE__": "SharedSliceContent",
+		"variation": "video",
+		"primary": {
+			"video": {
+				"key": "c322ff50-6a42-45cf-9453-c6c4b796953d",
+				"__TYPE__": "LinkContent",
+				"value": {
+					"__TYPE__": "ExternalLink",
+					"url": "https://www.w3schools.com/html/mov_bbb.mp4"
+				}
+			}
+		},
+		"items": []
 	}
 ]
