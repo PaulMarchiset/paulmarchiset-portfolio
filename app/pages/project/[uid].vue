@@ -2,6 +2,7 @@
 import { components } from '~/slices'
 import { useHead, useSeoMeta } from '@unhead/vue'
 import { usePrismic } from '@prismicio/vue'
+import { NotFoundError } from '@prismicio/client'
 import { useRoute } from 'vue-router'
 
 import { computed, ref, onMounted } from 'vue'
@@ -11,7 +12,18 @@ const prismic = usePrismic()
 const route = useRoute()
 const { data: page } = await useAsyncData(`project-${route.params.uid}`, () =>
   prismic.client.getByUID('project', route.params.uid as string)
+    // "No such project" becomes an empty result, handled just below, rather
+    // than an error carried into the page payload.
+    .catch((error) => {
+      if (error instanceof NotFoundError) return null
+      throw error
+    })
 )
+
+// A project that doesn't exist, or no longer does, shows <NotFound>, which
+// sends a real 404. An empty page sent as a success kept deleted projects in
+// Google's index.
+const notFound = !page.value
 
 // The uid is captured once rather than read reactively. During a navigation the
 // route changes while this page is still mounted, and a reactive read would
@@ -83,7 +95,8 @@ const metaImage = computed(
   () => page.value?.data.meta_image?.url || page.value?.data.image_main?.url || undefined
 )
 
-useSeoMeta({
+// No metadata for a missing project: <NotFound> sets its own.
+if (!notFound) useSeoMeta({
   title: metaTitle,
   description: metaDescription,
   ogTitle: metaTitle,
@@ -97,7 +110,7 @@ useSeoMeta({
   twitterCard: 'summary_large_image',
 })
 
-useHead({
+if (!notFound) useHead({
   link: [{ rel: 'canonical', href: canonicalUrl }],
   script: [
     {
@@ -145,7 +158,8 @@ definePageMeta({
 </script>
 
 <template>
-  <section class="bg-(--main-white) text-black z-10">
+  <NotFound v-if="notFound" />
+  <section v-else class="bg-(--main-white) text-black z-10">
     <header class="flex flex-col pt-[60vh] gap-12">
       <div class="flex flex-col px-8 lg:px-24">
         <h1
